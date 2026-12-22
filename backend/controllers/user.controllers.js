@@ -3,15 +3,12 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import dotenv from 'dotenv'
 
-// Load environment variables from .env file
 dotenv.config()
 
-// Function to signup a new user
 export const signup = async (req, res) => {
   try {
     const { name, email, password, profilepic, gender } = req.body
 
-    // Validate required fields
     if (!name || !email || !password || !gender) {
       return res.status(400).json({
         success: false,
@@ -19,7 +16,6 @@ export const signup = async (req, res) => {
       })
     }
 
-    // Validate email format data
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(email)) {
       return res.status(400).json({
@@ -28,7 +24,6 @@ export const signup = async (req, res) => {
       })
     }
 
-    // Validate password strength
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -36,8 +31,7 @@ export const signup = async (req, res) => {
       })
     }
 
-    // Check if user already exists
-    const existingUser = await User.findOne({ email })
+    const existingUser = await User.findUserByEmail(email)
     if (existingUser) {
       return res.status(409).json({
         success: false,
@@ -45,7 +39,6 @@ export const signup = async (req, res) => {
       })
     }
 
-    // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10)
     if (!hashedPassword) {
       return res.status(500).json({
@@ -54,7 +47,6 @@ export const signup = async (req, res) => {
       })
     }
 
-    // Generate profile picture URL based on gender if not provided
     const boyProfilePic = `https://avatar.iran.liara.run/public/boy?username=${name}`
     const girlProfilePic = `https://avatar.iran.liara.run/public/girl?username=${name}`
 
@@ -62,8 +54,7 @@ export const signup = async (req, res) => {
       profilepic ||
       (gender.toLowerCase() === 'male' ? boyProfilePic : girlProfilePic)
 
-    // Create a new user
-    const newUser = new User({
+    const newUser = await User.createUser({
       profilepic: profilePicture,
       name,
       email,
@@ -71,18 +62,10 @@ export const signup = async (req, res) => {
       gender: gender.toLowerCase()
     })
 
-    // Generate a JWT token
     const token = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
       expiresIn: '3d'
     })
 
-    // Add token to user object before saving
-    newUser.token = token
-
-    // Save the user to the database
-    await newUser.save()
-
-    // Omit sensitive information from response
     const userResponse = {
       _id: newUser._id,
       name: newUser.name,
@@ -102,11 +85,17 @@ export const signup = async (req, res) => {
   } catch (error) {
     console.error('Error during signup:', error)
 
-    // Handle specific errors
-    if (error.name === 'ValidationError') {
+    if (error.code === '23505') {
+      return res.status(409).json({
+        success: false,
+        message: 'User already exists'
+      })
+    }
+
+    if (error.code === '23514') {
       return res.status(400).json({
         success: false,
-        message: error.message
+        message: 'Gender must be male or female'
       })
     }
 
@@ -118,12 +107,10 @@ export const signup = async (req, res) => {
   }
 }
 
-// Adding a user singin function
 export const signin = async (req, res) => {
   try {
     const { email, password } = req.body
 
-    // Validate required fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -131,8 +118,7 @@ export const signin = async (req, res) => {
       })
     }
 
-    // Check if user exists
-    const user = await User.findOne({ email })
+    const user = await User.findUserByEmail(email)
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -140,7 +126,6 @@ export const signin = async (req, res) => {
       })
     }
 
-    // Compare passwords
     const isPasswordValid = await bcrypt.compare(password, user.password)
     if (!isPasswordValid) {
       return res.status(401).json({
@@ -149,13 +134,10 @@ export const signin = async (req, res) => {
       })
     }
 
-    // Generate a JWT token
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      // Set token expiration after 3 days
       expiresIn: '3d'
     })
 
-    // Omit sensitive information from response
     const userResponse = {
       _id: user._id,
       name: user.name,

@@ -1,40 +1,37 @@
 import Book from '../models/books.models.js'
 import cloudinary from '../db/cloudinary.js'
 
-// create a new book
 export const createBook = async (req, res) => {
   try {
     const { title, caption, image, rating } = req.body
+    const numericRating = Number(rating)
 
-    if (!title || !caption || !image || !rating) {
+    if (!title || !caption || !image || rating === undefined || rating === '') {
       return res.status(400).json({ message: 'All fields are required' })
     }
 
-    // Add explicit check for user
     if (!req.user || !req.user._id) {
       return res.status(401).json({ message: 'Not authenticated' })
     }
 
-    if (rating < 0 || rating > 5) {
+    if (Number.isNaN(numericRating) || numericRating < 0 || numericRating > 5) {
       return res.status(400).json({ message: 'Rating must be between 0 and 5' })
     }
 
-    // Upload image to cloudinary
     const result = await cloudinary.uploader.upload(image, {
       folder: 'books',
       width: 500,
       crop: 'scale'
     })
 
-    const newBook = new Book({
+    const newBook = await Book.createBook({
       title,
       caption,
       image: result.secure_url,
-      rating,
-      user: req.user._id // Now we're sure this exists
+      rating: numericRating,
+      userId: req.user._id
     })
 
-    await newBook.save()
     res
       .status(201)
       .json({ message: 'Book created successfully', book: newBook })
@@ -43,20 +40,14 @@ export const createBook = async (req, res) => {
   }
 }
 
-// get all books
 export const getAllBooks = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1
     const limit = parseInt(req.query.limit) || 3
     const skip = (page - 1) * limit
 
-    const books = await Book.find()
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .populate('user', 'name profilepic')
-
-    const totalBooks = await Book.countDocuments()
+    const books = await Book.findBooks({ skip, limit })
+    const totalBooks = await Book.countBooks()
     const totalPages = Math.ceil(totalBooks / limit)
 
     if (!books || books.length === 0) {
@@ -76,10 +67,11 @@ export const getAllBooks = async (req, res) => {
   }
 }
 
-// get a book by id
 export const getBookById = async (req, res) => {
   try {
-    const book = await Book.findById(req.params.id).populate('user', 'name')
+    const book = await Book.findBookById(req.params.id, {
+      populateUserName: true
+    })
     if (!book) {
       return res.status(404).json({ message: 'Book not found' })
     }
@@ -89,22 +81,19 @@ export const getBookById = async (req, res) => {
   }
 }
 
-// delete a book
 export const deleteBook = async (req, res) => {
   try {
-    const book = await Book.findById(req.params.id)
+    const book = await Book.findBookById(req.params.id)
     if (!book) {
       return res.status(404).json({ message: 'Book not found' })
     }
 
-    // Check if the user is the owner of the book
     if (book.user.toString() !== req.user._id.toString()) {
       return res
         .status(401)
         .json({ message: 'Not authorized to delete this book' })
     }
 
-    // Delete the image from cloudinary
     if (book.image && book.image.includes('cloudinary')) {
       try {
         const publicId = book.image.split('/').pop().split('.')[0]
@@ -114,8 +103,7 @@ export const deleteBook = async (req, res) => {
       }
     }
 
-    // Delete the book from the database
-    await book.deleteOne()
+    await Book.deleteBookById(book._id)
     res.status(200).json({ message: 'Book deleted successfully' })
   } catch (error) {
     res.status(500).json({ message: error.message })
@@ -127,18 +115,16 @@ export const getBookforUser = async (req, res) => {
     if (!req.user?._id) {
       return res.status(401).json({ message: 'Unauthorized' })
     }
-    
-    const books = await Book.find({ user: req.user._id }).sort({
-      createdAt: -1
-    })
+
+    const books = await Book.findBooksByUserId(req.user._id)
 
     res.status(200).json({ success: true, books })
   } catch (error) {
     console.error('Error fetching user books:', error)
-    res.status(500).json({ 
-      success: false, 
+    res.status(500).json({
+      success: false,
       message: 'Failed to fetch user books',
-      error: error.message 
+      error: error.message
     })
   }
 }
