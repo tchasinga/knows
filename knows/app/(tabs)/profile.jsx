@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   RefreshControl
 } from 'react-native'
-import React from 'react'
 import useAuthStore from '../../store/authStore.js'
 import styles from '../../assets/styles/profile.styles.js'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -90,7 +89,10 @@ export default function Profile () {
   }
 
   useEffect(() => {
-    fetchUserBooks()
+    const timeoutId = setTimeout(() => {
+      fetchUserBooks()
+    }, 0)
+    return () => clearTimeout(timeoutId)
   }, [token, user?._id])
 
   if (loading && !refreshing) {

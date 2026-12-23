@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import SafeScreen from '../components/SafeScreen'
@@ -10,27 +10,17 @@ export default function RootLayout() {
   const segments = useSegments()
   const { checkAuth, user, token } = useAuthStore()
 
-  const [isNavigationReady, setIsNavigationReady] = useState(false)
-
-  // Run auth check
   useEffect(() => {
     checkAuth()
   }, [checkAuth])
 
-  // Run once after first mount
   useEffect(() => {
-    setIsNavigationReady(true)
-  }, [])
-
-  useEffect(() => {
-    if (!isNavigationReady) return
-
     if (!user && !token && segments[0] !== '(auth)') {
       router.replace('(auth)')
     } else if (user && token && segments[0] === '(auth)') {
       router.replace('(tabs)')
     }
-  }, [user, token, router, segments, isNavigationReady])
+  }, [user, token, router, segments])
 
   return (
     <SafeAreaProvider>

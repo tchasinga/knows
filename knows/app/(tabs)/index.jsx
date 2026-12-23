@@ -93,7 +93,10 @@ export default function Index () {
   }
 
   useEffect(() => {
-    fetchBooks()
+    const timeoutId = setTimeout(() => {
+      fetchBooks()
+    }, 0)
+    return () => clearTimeout(timeoutId)
   }, [])
 
   const renderItem = ({ item }) => (

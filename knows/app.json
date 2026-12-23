@@ -7,7 +7,6 @@
     "icon": "./assets/images/Bookshop-amico.png",
     "scheme": "knows",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true
     },
@@ -16,7 +15,7 @@
         "foregroundImage": "./assets/images/Bookshop-amico.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "permissions": [
         "INTERNET",
         "ACCESS_NETWORK_STATE",
@@ -65,7 +64,6 @@
     "updates": {
       "fallbackToCacheTimeout": 0,
       "enabled": true,
-      "checkOnLaunch": "ALWAYS",
       "url": "https://u.expo.dev/f0d601b3-c88a-4347-80c8-5adf370f31af"
     }
   }

@@ -17,7 +17,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import COLORS from '../../constant/colors'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
-import * as FileSystem from 'expo-file-system'
+import { File } from 'expo-file-system'
 import useAuthStore from '../../store/authStore.js'
 
 export default function Create () {
@@ -111,9 +111,7 @@ export default function Create () {
         setImage(result.assets[0].uri)
         setImageBase64(
           result.assets[0].base64 ||
-            (await FileSystem.readAsStringAsync(result.assets[0].uri, {
-              encoding: FileSystem.EncodingType.Base64
-            }))
+            (await new File(result.assets[0].uri).base64())
         )
       }
     } catch (error) {
