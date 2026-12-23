@@ -7,7 +7,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
     padding: 16,
-    paddingBottom: 0,
+    paddingBottom: 120,
   },
   loadingContainer: {
     flex: 1,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   booksList: {
-    paddingBottom: 20,
+    paddingBottom: 24,
   },
   bookItem: {
     flexDirection: "row",

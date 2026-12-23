@@ -6,7 +6,8 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: COLORS.background,
-    padding: 16
+    padding: 16,
+    paddingBottom: 128
   },
   scrollViewStyle: {
     flex: 1,

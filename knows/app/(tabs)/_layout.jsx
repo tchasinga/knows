@@ -1,46 +1,23 @@
-import { Tabs } from 'expo-router'
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Tabs, TabList, TabSlot, TabTrigger } from 'expo-router/ui'
+import BottomTabBar, { CreateTab, TabItem } from '../../components/BottomTabBar'
 
 export default function TabsLayout () {
-  const insets = useSafeAreaInsets()
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          height: 60 + insets.bottom,
-          paddingTop: 10
-        }
-      }}
-    >
-      <Tabs.Screen
-        name='index'
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name='home-outline' size={size} color={color} />
-          )
-        }}
-      />
-      <Tabs.Screen
-        name='create'
-        options={{
-          title: 'Create',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name='add-circle-outline' size={size} color={color} />
-          )
-        }}
-      />
-      <Tabs.Screen
-        name='profile'
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name='person-outline' size={size} color={color} />
-          )
-        }}
-      />
+    <Tabs>
+      <TabSlot />
+      <TabList asChild>
+        <BottomTabBar>
+          <TabTrigger name='index' href='/' asChild>
+            <TabItem icon='home-outline' activeIcon='home' label='Home' />
+          </TabTrigger>
+          <TabTrigger name='create' href='/create' asChild>
+            <CreateTab />
+          </TabTrigger>
+          <TabTrigger name='profile' href='/profile' asChild>
+            <TabItem icon='person-outline' activeIcon='person' label='Profile' />
+          </TabTrigger>
+        </BottomTabBar>
+      </TabList>
     </Tabs>
   )
 }
