@@ -14,7 +14,7 @@ export function errorHandler (error, req, res, next) {
     return sendError(res, error.status, error.code, error.message, error.details)
   }
 
-  if (error?.code === 'EMAIL_NOT_CONFIGURED') {
+  if (error?.code === 'EMAIL_NOT_CONFIGURED' || error?.code === 'EMAIL_SEND_FAILED') {
     return sendError(res, 503, 'INTERNAL', error.message)
   }
 

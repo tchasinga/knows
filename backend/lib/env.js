@@ -26,6 +26,7 @@ export function loadEnv () {
     smtpUser: process.env.SMTP_USER,
     smtpPass: process.env.SMTP_PASS,
     smtpFrom: process.env.SMTP_FROM,
+    brevoApiKey: process.env.BREVO_API_KEY,
     appUrl: process.env.APP_URL || 'https://knows.onrender.com',
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN
   }
