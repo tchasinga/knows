@@ -1,39 +1,52 @@
 import { create } from 'zustand'
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { Alert } from 'react-native'
-import { signin, signup } from '../lib/api/auth'
+import { apiSend } from '../lib/api/social'
+import { apiRequest } from '../lib/api/client'
+import { deleteSecureItem, getSecureItem, setSecureItem } from '../lib/storage'
 import { ApiError } from '../lib/api/errors'
 
 const useAuthStore = create(set => ({
   user: null,
   token: null,
+  refreshToken: null,
   isLoading: false,
-  register: async (name, email, password, gender) => {
+  hydrated: false,
+
+  persistSession: async ({ user, accessToken, refreshToken }) => {
+    set({ user, token: accessToken, refreshToken })
+    await AsyncStorage.setItem('user', JSON.stringify(user))
+    await setSecureItem('accessToken', accessToken)
+    await setSecureItem('refreshToken', refreshToken)
+  },
+
+  register: async ({ name, email, password }) => {
     set({ isLoading: true })
     try {
-      const data = await signup({ name, email, password, gender })
-      set({ user: data.user, token: data.token, isLoading: false })
-      await AsyncStorage.setItem('user', JSON.stringify(data.user))
-      await AsyncStorage.setItem('token', data.token)
-
-      return {
-        success: true,
-        message: 'Registration successful',
-        user: data.user,
-        token: data.token
-      }
+      const data = await apiSend('/api/v1/auth/signup', null, 'POST', { name, email, password })
+      await useAuthStore.getState().persistSession(data)
+      set({ isLoading: false })
+      return { success: true, emailSent: data.emailSent, emailError: data.emailError }
     } catch (error) {
       set({ isLoading: false })
-      const message =
-        error instanceof ApiError
-          ? error.message
-          : error instanceof Error
-            ? error.message
-            : 'Error during registration'
       return {
         success: false,
-        message,
-        error
+        message: error instanceof ApiError ? error.message : 'Error during registration'
+      }
+    }
+  },
+
+  login: async (email, password) => {
+    set({ isLoading: true })
+    try {
+      const data = await apiSend('/api/v1/auth/login', null, 'POST', { email, password })
+      await useAuthStore.getState().persistSession(data)
+      set({ isLoading: false })
+      return { success: true }
+    } catch (error) {
+      set({ isLoading: false })
+      return {
+        success: false,
+        message: error instanceof ApiError ? error.message : 'Login failed'
       }
     }
   },
@@ -41,47 +54,49 @@ const useAuthStore = create(set => ({
   checkAuth: async () => {
     try {
       const userJson = await AsyncStorage.getItem('user')
-      const token = await AsyncStorage.getItem('token')
+      const token = await getSecureItem('accessToken')
+      const refreshToken = await getSecureItem('refreshToken')
+      if (!token || !refreshToken) {
+        set({ user: null, token: null, refreshToken: null, hydrated: true })
+        return
+      }
 
-      const user = userJson ? JSON.parse(userJson) : null
-      set({ user, token })
+      const me = await apiRequest('/api/v1/auth/me', { token })
+      const user = me.data
+      await AsyncStorage.setItem('user', JSON.stringify(user))
+      set({
+        user: user || (userJson ? JSON.parse(userJson) : null),
+        token: await getSecureItem('accessToken'),
+        refreshToken: await getSecureItem('refreshToken'),
+        hydrated: true
+      })
     } catch (error) {
       console.error('Error checking authentication:', error)
+      set({ hydrated: true })
     }
+  },
+
+  refreshMe: async () => {
+    const token = useAuthStore.getState().token
+    if (!token) return
+    const me = await apiRequest('/api/v1/auth/me', { token })
+    set({ user: me.data })
+    await AsyncStorage.setItem('user', JSON.stringify(me.data))
   },
 
   logout: async () => {
-    set({ user: null, token: null })
-    await AsyncStorage.removeItem('user')
-    await AsyncStorage.removeItem('token')
-  },
-
-  login: async (email, password) => {
-    set({ isLoading: true })
+    const { token, refreshToken } = useAuthStore.getState()
     try {
-      const data = await signin({ email, password })
-      set({ user: data.user, token: data.token, isLoading: false })
-      await AsyncStorage.setItem('user', JSON.stringify(data.user))
-      await AsyncStorage.setItem('token', data.token)
-      Alert.alert('Login Successful', 'You have successfully logged in.', [
-        {
-          text: 'OK'
-        }
-      ])
-      return { success: true }
-    } catch (error) {
-      const message =
-        error instanceof ApiError
-          ? error.message
-          : 'Login failed'
-      Alert.alert('Login Failed', message, [
-        {
-          text: 'OK'
-        }
-      ])
-      set({ isLoading: false })
-      return { success: false, message }
+      if (token) {
+        await apiSend('/api/v1/auth/logout', token, 'POST', { refreshToken })
+      }
+    } catch {
+      // Session is cleared locally even if revoke fails.
     }
+    set({ user: null, token: null, refreshToken: null })
+    await AsyncStorage.removeItem('user')
+    await deleteSecureItem('accessToken')
+    await deleteSecureItem('refreshToken')
   }
 }))
 

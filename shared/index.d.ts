@@ -68,7 +68,7 @@ export declare const signupRequestSchema: z.ZodType<{
   name: string
   email: string
   password: string
-  gender: 'male' | 'female'
+  gender?: 'male' | 'female' | 'other'
   profilepic?: string
 }>
 

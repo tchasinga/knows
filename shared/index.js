@@ -62,7 +62,8 @@ export const signupRequestSchema = z.object({
     .string()
     .trim()
     .transform(value => value.toLowerCase())
-    .pipe(z.enum(['male', 'female'], { message: 'Gender must be male or female' })),
+    .pipe(z.enum(['male', 'female', 'other'], { message: 'Gender must be male, female, or other' }))
+    .optional(),
   profilepic: z.string().optional()
 })
 
@@ -127,4 +128,27 @@ export const healthSuccessSchema = z.object({
   data: z.object({
     status: z.literal('ok')
   })
+})
+
+export const accountSignupSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required'),
+  email: z.string().trim().email('Invalid email format'),
+  password: z.string().min(8, 'Password must be at least 8 characters long')
+})
+
+export const refreshRequestSchema = z.object({
+  refreshToken: z.string().min(1, 'Refresh token is required')
+})
+
+export const tokenRequestSchema = z.object({
+  token: z.string().min(1, 'Token is required')
+})
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(1, 'Token is required'),
+  password: z.string().min(8, 'Password must be at least 8 characters long')
+})
+
+export const emailOnlySchema = z.object({
+  email: z.string().trim().email('Invalid email format')
 })

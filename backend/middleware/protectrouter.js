@@ -21,10 +21,9 @@ const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, env.jwtSecret)
-
     req.user = await User.findUserById(decoded.id)
 
-    if (!req.user) {
+    if (!req.user || req.user.deletedAt) {
       return sendError(res, 401, 'UNAUTHENTICATED', 'User not found')
     }
 

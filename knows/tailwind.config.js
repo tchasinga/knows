@@ -10,15 +10,20 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#4CAF50',
-        textPrimary: '#2e5a2e',
-        textSecondary: '#688f68',
-        textDark: '#1b361b',
-        placeholder: '#767676',
-        background: '#e8f5e9',
-        card: '#f1f8f2',
-        input: '#f4faf5',
-        line: '#c8e6c9'
+        ink: '#000000',
+        paper: '#FFFFFF',
+        line: '#E5E5E5',
+        muted: '#737373',
+        disabled: '#A3A3A3',
+        danger: '#B91C1C',
+        primary: '#000000',
+        textPrimary: '#000000',
+        textSecondary: '#737373',
+        textDark: '#000000',
+        placeholder: '#A3A3A3',
+        background: '#FFFFFF',
+        card: '#FFFFFF',
+        input: '#FFFFFF'
       }
     }
   },

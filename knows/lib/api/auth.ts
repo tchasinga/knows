@@ -11,7 +11,7 @@ import { apiRequest } from './client'
 export async function signup (input: SignupRequest): Promise<AuthSuccess> {
   const body = signupRequestSchema.parse({
     ...input,
-    gender: input.gender.toLowerCase()
+    gender: input.gender?.toLowerCase()
   })
   return apiRequest<AuthSuccess>('/api/v1/user/signup', {
     method: 'POST',

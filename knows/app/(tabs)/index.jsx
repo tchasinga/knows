@@ -1,167 +1,85 @@
-import { View, Text, FlatList, ActivityIndicator } from 'react-native'
-import { useCallback, useEffect, useState } from 'react'
-import useAuthStore from '../../store/authStore.js'
-import { Image } from 'expo-image'
-import Ionicons from '@expo/vector-icons/Ionicons'
-import COLORS from '../../constant/colors.js'
-import { listBooks } from '../../lib/api/books'
+import { useCallback, useState } from 'react'
+import { FlatList, Pressable, Text, View } from 'react-native'
+import { useFocusEffect, useRouter } from 'expo-router'
+import { Search } from 'lucide-react-native'
+import Header from '../../components/ui/Header'
+import PostCard from '../../components/PostCard'
+import EmptyState from '../../components/ui/EmptyState'
+import Skeleton from '../../components/ui/Skeleton'
+import useAuthStore from '../../store/authStore'
+import { apiGet, apiSend } from '../../lib/api/social'
+import { useToast } from '../../components/ui/Toast'
 
-export default function Index () {
-  const { token } = useAuthStore()
-  const [books, setBooks] = useState([])
-  const [loading, setLoading] = useState(false)
+export default function Home () {
+  const token = useAuthStore(state => state.token)
+  const router = useRouter()
+  const show = useToast(state => state.show)
+  const [posts, setPosts] = useState([])
+  const [cursor, setCursor] = useState(null)
+  const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(true)
 
-  const fetchBooks = useCallback(async (pageNumber = 1, isRefreshing = false) => {
-    if (!token) {
-      setLoading(false)
-      setRefreshing(false)
-      return
-    }
-
-    try {
-      if (isRefreshing) {
-        setRefreshing(true)
-      } else if (pageNumber === 1) {
-        setLoading(true)
-      }
-
-      const data = await listBooks(token, pageNumber, 3)
-
-      if (isRefreshing) {
-        setBooks(data.books)
-      } else {
-        setBooks(prevBooks => {
-          const newBooks = data.books.filter(
-            newBook => !prevBooks.some(book => book._id === newBook._id)
-          )
-          return [...prevBooks, ...newBooks]
-        })
-      }
-
-      setHasMore(pageNumber < data.totalPages)
-      setPage(pageNumber)
-    } catch (error) {
-      console.error('Failed to fetch books:', error)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
+  const load = useCallback(async (nextCursor = null, replace = false) => {
+    if (!token) return
+    const query = nextCursor ? `?cursor=${encodeURIComponent(nextCursor)}` : ''
+    const payload = await apiGet(`/api/v1/feed${query}`, token)
+    setPosts(current => replace ? payload.data : [...current, ...payload.data.filter(item => !current.some(post => post.id === item.id))])
+    setCursor(payload.meta?.nextCursor || null)
   }, [token])
 
-  const handleLoadMore = async () => {
-    if (!loading && hasMore) {
-      await fetchBooks(page + 1)
+  useFocusEffect(useCallback(() => {
+    setLoading(true)
+    load(null, true).catch(error => show(error.message)).finally(() => setLoading(false))
+  }, [load, show]))
+
+  const onLike = async (post) => {
+    const previous = posts
+    setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: !item.liked, likeCount: item.liked ? item.likeCount - 1 : item.likeCount + 1 } : item))
+    try {
+      const updated = await apiSend(`/api/v1/posts/${post.id}/likes`, token, post.liked ? 'DELETE' : 'POST')
+      setPosts(current => current.map(item => item.id === post.id ? updated : item))
+    } catch (error) {
+      setPosts(previous)
+      show(error.message)
     }
   }
 
-  const handleRefresh = async () => {
-    setBooks([])
-    setPage(1)
-    setHasMore(true)
-    await fetchBooks(1, true)
-  }
-
-  const renderRating = rating => {
-    const stars = []
-    for (let i = 0; i < 5; i++) {
-      stars.push(
-        <Ionicons
-          key={i}
-          name={i < rating ? 'star' : 'star-outline'}
-          size={16}
-          color={i < rating ? '#f4b400' : COLORS.textSecondary}
-          style={{ marginRight: 2 }}
-        />
-      )
+  const onSave = async (post) => {
+    try {
+      await apiSend(`/api/v1/posts/${post.id}/save`, token, post.saved ? 'DELETE' : 'POST')
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, saved: !item.saved } : item))
+    } catch (error) {
+      show(error.message)
     }
-    return stars
   }
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      fetchBooks()
-    }, 0)
-    return () => clearTimeout(timeoutId)
-  }, [fetchBooks])
-
-  const renderItem = ({ item }) => (
-    <View
-      className='mb-5 rounded-2xl border border-line bg-card p-4'
-      style={{
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 8,
-        elevation: 3
-      }}
-    >
-      <View className='mb-3 flex-row items-center justify-between'>
-        <View className='flex-row items-center'>
-          <Image
-            source={{ uri: item.user?.profilepic }}
-            style={{ width: 36, height: 36, borderRadius: 18, marginRight: 10 }}
-            contentFit='cover'
-          />
-          <Text className='text-[15px] font-semibold text-textPrimary'>{item.user?.name}</Text>
-        </View>
-      </View>
-      <View className='mb-3 h-[200px] w-full overflow-hidden rounded-xl bg-line'>
-        <Image
-          source={{ uri: item.image }}
-          style={{ width: '100%', height: '100%' }}
-          contentFit='cover'
-        />
-      </View>
-
-      <View className='p-1'>
-        <Text className='mb-1.5 text-lg font-bold text-textPrimary'>{item.title}</Text>
-        <View className='mb-2 flex-row'>{renderRating(item.rating)}</View>
-        <Text className='mb-2 text-sm leading-5 text-textDark'>{item.caption}</Text>
-        <Text className='text-xs text-textSecondary'>
-          Shared on {new Date(item.createdAt).toLocaleDateString()}
-        </Text>
-      </View>
-    </View>
-  )
 
   return (
-    <View className='flex-1 bg-background'>
-      <FlatList
-        data={books}
-        renderItem={renderItem}
-        keyExtractor={(item, index) => item._id || index.toString()}
-        contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
-        showsVerticalScrollIndicator={false}
-        onEndReached={handleLoadMore}
-        onEndReachedThreshold={0.5}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
-        ListHeaderComponent={
-          <View className='mb-5 items-center'>
-            <Text className='mb-2 text-2xl tracking-wide text-primary'>Knowledge 🤓</Text>
-            <Text className='text-center text-sm text-textSecondary'>
-              Discover new books and share your thoughts
-            </Text>
-          </View>
-        }
-        ListFooterComponent={
-          hasMore && books.length > 0 ? (
-            <ActivityIndicator
-              className='my-5'
-              size='small'
-              color={COLORS.primary}
-            />
-          ) : null
-        }
-      />
-
-      {loading && (
-        <View className='flex-1 items-center justify-center'>
-          <ActivityIndicator size='small' color={COLORS.primary} />
+    <View className='flex-1 bg-paper'>
+      <Header title='Home' />
+      <Pressable onPress={() => router.push('/search')} className='mx-4 mt-3 min-h-[44px] flex-row items-center border border-line px-3'>
+        <Search size={18} color='#737373' />
+        <Text className='ml-2 text-muted'>Search people and posts</Text>
+      </Pressable>
+      {loading ? (
+        <View className='p-4'>
+          <Skeleton height={72} />
+          <Skeleton height={180} />
         </View>
+      ) : (
+        <FlatList
+          data={posts}
+          keyExtractor={item => item.id}
+          renderItem={({ item }) => <PostCard post={item} onLike={onLike} onSave={onSave} />}
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true)
+            try { await load(null, true) } catch (error) { show(error.message) }
+            setRefreshing(false)
+          }}
+          onEndReached={() => { if (cursor) load(cursor).catch(error => show(error.message)) }}
+          contentContainerStyle={{ paddingBottom: 96 }}
+          ListEmptyComponent={<EmptyState title='No posts yet' body='Connect with people and share the first post.' actionLabel='Find people' onAction={() => router.push('/network')} />}
+        />
       )}
     </View>
   )

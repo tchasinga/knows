@@ -5,33 +5,57 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import SafeScreen from '../components/SafeScreen'
 import { StatusBar } from 'expo-status-bar'
 import useAuthStore from '../store/authStore.js'
+import ToastHost from '../components/ui/Toast'
+import { connectSocket, disconnectSocket } from '../lib/socket'
+import { registerPushToken } from '../lib/push'
 
 export default function RootLayout () {
   const router = useRouter()
   const segments = useSegments()
-  const { checkAuth, user, token } = useAuthStore()
+  const { checkAuth, user, token, hydrated } = useAuthStore()
 
   useEffect(() => {
     checkAuth()
   }, [checkAuth])
 
   useEffect(() => {
-    if (!user && !token && segments[0] !== '(auth)') {
-      router.replace('(auth)')
-    } else if (user && token && segments[0] === '(auth)') {
-      router.replace('(tabs)')
+    if (!hydrated) return
+    const group = segments[0]
+    if (!user && !token && group !== '(auth)') {
+      router.replace('/(auth)')
+    } else if (user && token && !user.onboardingCompletedAt && group !== '(onboarding)') {
+      router.replace('/(onboarding)')
+    } else if (user && token && user.onboardingCompletedAt && (group === '(auth)' || group === '(onboarding)')) {
+      router.replace('/(tabs)')
     }
-  }, [user, token, router, segments])
+  }, [user, token, hydrated, router, segments])
+
+  useEffect(() => {
+    if (!token) {
+      disconnectSocket()
+      return
+    }
+    connectSocket(token)
+    registerPushToken(token).catch(() => {})
+    return () => disconnectSocket()
+  }, [token])
 
   return (
     <SafeAreaProvider>
       <SafeScreen>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name='(auth)' options={{ title: 'Authentication' }} />
-          <Stack.Screen name='(tabs)' options={{ title: 'Tabs' }} />
+          <Stack.Screen name='(auth)' />
+          <Stack.Screen name='(onboarding)' />
+          <Stack.Screen name='(tabs)' />
+          <Stack.Screen name='profile/[id]' />
+          <Stack.Screen name='posts/[id]' />
+          <Stack.Screen name='messages/[id]' />
+          <Stack.Screen name='settings' />
+          <Stack.Screen name='search' />
         </Stack>
+        <ToastHost />
       </SafeScreen>
-      <StatusBar style='auto' />
+      <StatusBar style='dark' />
     </SafeAreaProvider>
   )
 }

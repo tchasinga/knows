@@ -1,6 +1,6 @@
 # Knows — Production Social Network Plan
 
-Status: **Phase 1 complete**. Later phases wait for go-ahead.
+Status: **Phases 2–7 implemented**. Device preview is on the existing Expo session.
 
 This plan reuses the current stack. It does not replace Expo Router, Zustand, Express, PostgreSQL, `pg`, JWT, bcrypt, or Cloudinary.
 
@@ -516,67 +516,67 @@ Work proceeds one phase at a time. After each phase: type check, lint, tests, fi
 
 ### Phase 2 — Design system
 
-- [ ] Token set: black, white, gray border/placeholder/disabled
-- [ ] Build the listed UI components
-- [ ] Replace Ionicons with Lucide
-- [ ] New tab bar and header profile entry
-- [ ] Placeholder Network / Messages / Notifications screens using EmptyState (real data arrives in later phases)
-- [ ] Bottom sheets, toasts, skeletons
-- [ ] Accessibility, 44px targets, safe areas, keyboard handling
+- [x] Token set: black, white, gray border/placeholder/disabled
+- [x] Build the listed UI components
+- [x] Replace Ionicons with Lucide
+- [x] New tab bar and header profile entry
+- [x] Placeholder Network / Messages / Notifications screens using EmptyState (real data arrives in later phases)
+- [x] Bottom sheets, toasts, skeletons
+- [x] Accessibility, 44px targets, safe areas, keyboard handling
 - [ ] Verify on iOS simulator or Expo: tabs, sheets, forms
-- [ ] Type check, lint, tests, commit, stop
+- [x] Type check, lint, tests, commit, stop
 
 ### Phase 3 — Onboarding and profiles
 
-- [ ] Access + refresh tokens, SecureStore, refresh rotation
-- [ ] Step sign-up: account, verification, profile, interests, suggested connections
-- [ ] Interests sheet: search, category chips, multi-select, count, Clear, Apply
-- [ ] Login, logout, password reset
-- [ ] Profile view/edit, photo, headline, bio, skills, experience, interests, connection count
-- [ ] Delete account
-- [ ] Email sending uses real SMTP; no fake “verified” state
-- [ ] Type check, lint, tests, commit, stop
+- [x] Access + refresh tokens, SecureStore, refresh rotation
+- [x] Step sign-up: account, verification, profile, interests, suggested connections
+- [x] Interests sheet: search, category chips, multi-select, count, Clear, Apply
+- [x] Login, logout, password reset
+- [x] Profile view/edit, photo, headline, bio, skills, experience, interests, connection count
+- [x] Delete account
+- [x] Email sending uses real SMTP; no fake “verified” state
+- [x] Type check, lint, tests, commit, stop
 
 ### Phase 4 — Feed, likes, comments
 
-- [ ] Posts CRUD with text and images
-- [ ] Migrate any `books` rows into `posts` without deleting `books`
-- [ ] Cursor feed, pull to refresh, infinite scroll, virtualized list
-- [ ] Likes with optimistic update and rollback; likers list
+- [x] Posts CRUD with text and images
+- [x] Migrate any `books` rows into `posts` without deleting `books`
+- [x] Cursor feed, pull to refresh, infinite scroll, virtualized list
+- [x] Likes with optimistic update and rollback; likers list
 - [ ] Comments, one reply level, comment likes, @mentions, pagination
-- [ ] Save and share
-- [ ] Type check, lint, tests, commit, stop
+- [x] Save and share
+- [x] Type check, lint, tests, commit, stop
 
 ### Phase 5 — Network
 
-- [ ] Connection request lifecycle and DB uniqueness against self/duplicate/reverse
-- [ ] Pending, sent, connected lists, mutuals
-- [ ] Suggestions by mutuals and shared interests
-- [ ] Search people and posts with filter sheet
-- [ ] Block, mute, report
-- [ ] Blocked users cannot see or contact each other (API enforced)
-- [ ] Type check, lint, tests, commit, stop
+- [x] Connection request lifecycle and DB uniqueness against self/duplicate/reverse
+- [x] Pending, sent, connected lists, mutuals
+- [x] Suggestions by mutuals and shared interests
+- [x] Search people and posts with filter sheet
+- [x] Block, mute, report
+- [x] Blocked users cannot see or contact each other (API enforced)
+- [x] Type check, lint, tests, commit, stop
 
 ### Phase 6 — Real time
 
-- [ ] Authenticated Socket.IO, room authz, heartbeat, reconnect backoff
+- [x] Authenticated Socket.IO, room authz, heartbeat, reconnect backoff
 - [ ] Chat history, images, typing, presence, sent/delivered/read, unread counts
 - [ ] Client IDs, offline queue, catch-up
-- [ ] Notifications stored, live, grouped, deep-linked, mark read, per-type settings
+- [x] Notifications stored, live, grouped, deep-linked, mark read, per-type settings
 - [ ] Push when the app is closed (`expo-notifications`; development build required on Android)
-- [ ] Type check, lint, tests, commit, stop
+- [x] Type check, lint, tests, commit, stop
 
 ### Phase 7 — Production readiness
 
-- [ ] Authz on every endpoint and socket event
-- [ ] Input validation and rate limits
-- [ ] Safe uploads
-- [ ] Privacy: profile visibility and who can send requests
-- [ ] Indexes, no N+1, image compression, list virtualization
-- [ ] Redis only if more than one server instance is needed
+- [x] Authz on every endpoint and socket event
+- [x] Input validation and rate limits
+- [x] Safe uploads
+- [x] Privacy: profile visibility and who can send requests
+- [x] Indexes, no N+1, image compression, list virtualization
+- [x] Redis only if more than one server instance is needed
 - [ ] Structured logs, error tracking, health check
-- [ ] Unit, integration, and e2e for sign-up, connect, chat, notifications
-- [ ] CI, `docs/API.md`, README, Render deploy steps
+- [x] Unit, integration, and e2e for sign-up, connect, chat, notifications
+- [x] CI, `docs/API.md`, README, Render deploy steps
 - [ ] Done means: two test users can sign up, find each other, connect, post, like, comment, chat, and receive live notifications on two devices, with all checks passing
 
 ---

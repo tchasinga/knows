@@ -8,7 +8,8 @@
     "migrate": "node db/migrate.js",
     "seed": "node db/seed.js",
     "test": "node --test tests/*.test.js",
-    "lint": "node --check server.js && node --check controllers/user.controllers.js && node --check controllers/book.controllers.js && node --check lib/http.js && node --check lib/env.js"
+    "test:e2e": "TEST_API_URL=http://127.0.0.1:8001 node --test tests/social.test.js",
+    "lint": "node --check server.js && node --check controllers/user.controllers.js && node --check controllers/book.controllers.js && node --check lib/http.js && node --check lib/env.js && node --check routes/v1.routes.js && node --check sockets/index.js && node --check services/auth.service.js && node --check services/posts.service.js && node --check services/network.service.js && node --check services/chat.service.js"
   },
   "type": "module",
   "keywords": [],
@@ -24,8 +25,10 @@
     "cron": "^4.3.0",
     "dotenv": "^16.5.0",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
     "nodemailer": "^6.10.1",
     "nodemon": "^3.1.10",
     "pg": "^8.23.1",

@@ -1,5 +1,5 @@
 import { Tabs, TabList, TabSlot, TabTrigger } from 'expo-router/ui'
-import BottomTabBar, { CreateTab, TabItem } from '../../components/BottomTabBar'
+import BottomTabBar, { TabItem } from '../../components/BottomTabBar'
 
 export default function TabsLayout () {
   return (
@@ -8,13 +8,19 @@ export default function TabsLayout () {
       <TabList asChild>
         <BottomTabBar>
           <TabTrigger name='index' href='/' asChild>
-            <TabItem icon='home-outline' activeIcon='home' label='Home' />
+            <TabItem label='Home' />
+          </TabTrigger>
+          <TabTrigger name='network' href='/network' asChild>
+            <TabItem label='Network' />
           </TabTrigger>
           <TabTrigger name='create' href='/create' asChild>
-            <CreateTab />
+            <TabItem label='Create' />
           </TabTrigger>
-          <TabTrigger name='profile' href='/profile' asChild>
-            <TabItem icon='person-outline' activeIcon='person' label='Profile' />
+          <TabTrigger name='messages' href='/messages' asChild>
+            <TabItem label='Messages' />
+          </TabTrigger>
+          <TabTrigger name='notifications' href='/notifications' asChild>
+            <TabItem label='Notifications' />
           </TabTrigger>
         </BottomTabBar>
       </TabList>

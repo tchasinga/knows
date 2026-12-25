@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install shared
+        run: npm install
+        working-directory: shared
+      - name: Install API
+        run: npm install
+        working-directory: backend
+      - name: Install app
+        run: npm install
+        working-directory: knows
+      - name: API lint and unit tests
+        run: npm run lint && npm test
+        working-directory: backend
+      - name: App typecheck, lint, and tests
+        run: npm run typecheck && npm run lint && npm test
+        working-directory: knows
