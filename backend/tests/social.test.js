@@ -82,8 +82,9 @@ test('two users can sign up, connect, post, like, comment, and chat', async (t) 
 
   const incoming = await api('/api/v1/connections/requests/incoming', { token: tokenB })
   assert.equal(incoming.payload.data.length, 1)
+  assert.equal(incoming.payload.data[0].id, request.payload.data.id)
 
-  const accepted = await api(`/api/v1/connections/requests/${request.payload.data.id}/accept`, {
+  const accepted = await api(`/api/v1/connections/requests/${incoming.payload.data[0].id}/accept`, {
     method: 'POST',
     token: tokenB
   })

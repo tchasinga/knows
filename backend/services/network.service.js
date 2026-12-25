@@ -80,7 +80,8 @@ export async function listRequests (userId, direction) {
   const column = direction === 'incoming' ? 'recipient_id' : 'sender_id'
   const other = direction === 'incoming' ? 'sender_id' : 'recipient_id'
   const { rows } = await pool.query(
-    `SELECT r.*, u.id, u.name, u.username, u.profilepic, u.headline
+    `SELECT r.id AS request_id, r.note, r.status, r.created_at,
+            u.id, u.name, u.username, u.profilepic, u.headline
      FROM connection_requests r
      JOIN users u ON u.id = r.${other}
      WHERE r.${column} = $1 AND r.status = 'pending'
@@ -88,7 +89,7 @@ export async function listRequests (userId, direction) {
     [userId]
   )
   return rows.map(row => ({
-    id: row.id,
+    id: row.request_id,
     note: row.note,
     status: row.status,
     createdAt: row.created_at,
