@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "postinstall": "npm ci --omit=dev --prefix ../shared",
     "migrate": "node db/migrate.js",
     "seed": "node db/seed.js",
     "test": "node --test tests/*.test.js",
