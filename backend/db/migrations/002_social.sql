@@ -1,7 +1,6 @@
 ALTER TABLE users ADD COLUMN IF NOT EXISTS username text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS headline text NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS bio text NOT NULL DEFAULT '';
-ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarding_completed_at timestamptz;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_visibility text NOT NULL DEFAULT 'public';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS connection_request_policy text NOT NULL DEFAULT 'everyone';
@@ -30,15 +29,6 @@ CREATE TABLE IF NOT EXISTS refresh_tokens (
   token_hash text NOT NULL UNIQUE,
   expires_at timestamptz NOT NULL,
   revoked_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE TABLE IF NOT EXISTS email_verification_tokens (
-  id text PRIMARY KEY,
-  user_id text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-  token_hash text NOT NULL UNIQUE,
-  expires_at timestamptz NOT NULL,
-  consumed_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 

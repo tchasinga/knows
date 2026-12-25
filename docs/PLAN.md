@@ -115,7 +115,7 @@ docs/
 - **DB:** Neon Postgres, SQL migrations, indexes, constraints
 - **Files:** Cloudinary, with type/size checks and compression before upload
 - **Push:** Expo Push Service via `expo-notifications`
-- **Email:** Nodemailer (verification + password reset)
+- **Email:** Nodemailer (password reset)
 - **Scale:** single Render instance first. Redis pub/sub only if a second instance is required
 
 ### Auth model
@@ -124,7 +124,7 @@ docs/
 - Refresh token, hashed at rest, rotated on use, stored in `expo-secure-store`
 - Socket handshake uses the access token in `auth.token`
 - Logout revokes the refresh token
-- Password reset and email verification use single-use hashed tokens with expiry
+- Password reset uses single-use hashed tokens with expiry
 
 ### Feed and network rules
 
@@ -154,7 +154,6 @@ Add:
 | `username` | unique, lowercase, nullable until onboarding completes |
 | `headline` | short professional title |
 | `bio` | |
-| `email_verified_at` | null until verified |
 | `onboarding_completed_at` | |
 | `profile_visibility` | `public` \| `connections` default `public` |
 | `connection_request_policy` | `everyone` \| `connections_of_connections` \| `nobody` |
@@ -164,7 +163,6 @@ Add:
 ### auth
 
 - `refresh_tokens(id, user_id, token_hash, expires_at, revoked_at, created_at)`
-- `email_verification_tokens(id, user_id, token_hash, expires_at, consumed_at)`
 - `password_reset_tokens(id, user_id, token_hash, expires_at, consumed_at)`
 
 ### profile graph
@@ -279,12 +277,10 @@ Shared Zod schemas live in `/shared` and are used by the API and the typed clien
 
 | Method | Path | Auth | Body / notes |
 | --- | --- | --- | --- |
-| POST | `/auth/signup` | no | `{ name, email, password }` → user + tokens; sends verification email |
+| POST | `/auth/signup` | no | `{ name, email, password }` → user + tokens |
 | POST | `/auth/login` | no | `{ email, password }` |
 | POST | `/auth/refresh` | refresh | `{ refreshToken }` rotates refresh token |
 | POST | `/auth/logout` | yes | revokes refresh token |
-| POST | `/auth/verify-email` | no | `{ token }` |
-| POST | `/auth/resend-verification` | yes | |
 | POST | `/auth/forgot-password` | no | `{ email }` always 200 |
 | POST | `/auth/reset-password` | no | `{ token, password }` |
 | GET | `/auth/me` | yes | current user + onboarding state |
@@ -529,12 +525,12 @@ Work proceeds one phase at a time. After each phase: type check, lint, tests, fi
 ### Phase 3 — Onboarding and profiles
 
 - [x] Access + refresh tokens, SecureStore, refresh rotation
-- [x] Step sign-up: account, verification, profile, interests, suggested connections
+- [x] Step sign-up: account, profile, interests, suggested connections
 - [x] Interests sheet: search, category chips, multi-select, count, Clear, Apply
 - [x] Login, logout, password reset
 - [x] Profile view/edit, photo, headline, bio, skills, experience, interests, connection count
 - [x] Delete account
-- [x] Email sending uses real SMTP; no fake “verified” state
+- [x] Password reset email uses real SMTP
 - [x] Type check, lint, tests, commit, stop
 
 ### Phase 4 — Feed, likes, comments

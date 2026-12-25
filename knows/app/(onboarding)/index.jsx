@@ -19,7 +19,6 @@ export default function Onboarding () {
   const [username, setUsername] = useState('')
   const [headline, setHeadline] = useState('')
   const [bio, setBio] = useState('')
-  const [verifyToken, setVerifyToken] = useState('')
   const [categories, setCategories] = useState([])
   const [selected, setSelected] = useState([])
   const [query, setQuery] = useState('')
@@ -44,7 +43,7 @@ export default function Onboarding () {
     setLoading(true)
     try {
       await apiSend('/api/v1/me', token, 'PATCH', { username, headline, bio })
-      setStep(2)
+      setStep(1)
     } catch (error) {
       show(error.message)
     } finally {
@@ -58,7 +57,7 @@ export default function Onboarding () {
       await apiSend('/api/v1/me/interests', token, 'PUT', { interestIds: selected })
       const payload = await apiGet('/api/v1/suggestions', token)
       setSuggestions(payload.data)
-      setStep(3)
+      setStep(2)
     } catch (error) {
       show(error.message)
     } finally {
@@ -79,33 +78,12 @@ export default function Onboarding () {
     }
   }
 
-  const verify = async () => {
-    try {
-      await apiSend('/api/v1/auth/verify-email', null, 'POST', { token: verifyToken.trim() })
-      await refreshMe()
-      show('Email verified')
-      setStep(1)
-    } catch (error) {
-      show(error.message)
-    }
-  }
-
   return (
     <ScrollView className='flex-1 bg-paper' contentContainerStyle={{ padding: 24, paddingBottom: 48 }}>
       <Text className='mb-2 text-3xl font-bold text-ink'>Set up your profile</Text>
-      <Text className='mb-6 text-muted'>Step {step + 1} of 4</Text>
+      <Text className='mb-6 text-muted'>Step {step + 1} of 3</Text>
 
       {step === 0 && (
-        <View>
-          <Text className='mb-4 text-base text-ink'>Enter the verification token from your email. You can skip and verify later.</Text>
-          <Input label='Verification token' value={verifyToken} onChangeText={setVerifyToken} />
-          <Button label='Verify email' onPress={verify} />
-          <View className='h-3' />
-          <Button label='Skip for now' variant='secondary' onPress={() => setStep(1)} />
-        </View>
-      )}
-
-      {step === 1 && (
         <View>
           <Input label='Username' value={username} onChangeText={setUsername} placeholder='lowercase_name' />
           <Input label='Headline' value={headline} onChangeText={setHeadline} placeholder='Product designer' autoCapitalize='sentences' />
@@ -114,7 +92,7 @@ export default function Onboarding () {
         </View>
       )}
 
-      {step === 2 && (
+      {step === 1 && (
         <View>
           <Text className='mb-4 text-base text-ink'>{selected.length} interests selected</Text>
           <Button label='Choose interests' onPress={() => setSheet(true)} />
@@ -139,7 +117,7 @@ export default function Onboarding () {
         </View>
       )}
 
-      {step === 3 && (
+      {step === 2 && (
         <View>
           <Text className='mb-4 text-base text-ink'>People you may know</Text>
           {suggestions.length === 0 ? (

@@ -12,7 +12,7 @@ import {
   rotateRefreshToken,
   signAccessToken
 } from '../lib/tokens.js'
-import { sendPasswordResetEmail, sendVerificationEmail } from '../lib/mail.js'
+import { sendPasswordResetEmail } from '../lib/mail.js'
 
 function publicUser (user) {
   return {
@@ -24,7 +24,6 @@ function publicUser (user) {
     username: user.username,
     headline: user.headline,
     bio: user.bio,
-    emailVerifiedAt: user.emailVerifiedAt,
     onboardingCompletedAt: user.onboardingCompletedAt,
     profileVisibility: user.profileVisibility,
     connectionRequestPolicy: user.connectionRequestPolicy,
@@ -42,16 +41,6 @@ async function issueSession (user) {
   }
 }
 
-async function storeAndSendVerification (user) {
-  const raw = createRawToken()
-  await pool.query(
-    `INSERT INTO email_verification_tokens (id, user_id, token_hash, expires_at)
-     VALUES ($1, $2, $3, now() + interval '24 hours')`,
-    [randomUUID(), user._id, hashToken(raw)]
-  )
-  await sendVerificationEmail(user.email, raw)
-}
-
 export async function signup ({ name, email, password, gender }) {
   const existing = await User.findUserByEmail(email)
   if (existing) {
@@ -67,17 +56,7 @@ export async function signup ({ name, email, password, gender }) {
     gender: gender || null
   })
 
-  let emailSent = false
-  let emailError = null
-  try {
-    await storeAndSendVerification(user)
-    emailSent = true
-  } catch (error) {
-    emailError = error.message
-  }
-
-  const session = await issueSession(user)
-  return { ...session, emailSent, emailError }
+  return issueSession(user)
 }
 
 export async function login ({ email, password }) {
@@ -121,35 +100,6 @@ export async function me (userId) {
     throw new HttpError(401, 'UNAUTHENTICATED', 'User not found')
   }
   return publicUser(user)
-}
-
-export async function verifyEmail (token) {
-  const { rows } = await pool.query(
-    `SELECT * FROM email_verification_tokens
-     WHERE token_hash = $1 AND consumed_at IS NULL AND expires_at > now()`,
-    [hashToken(token)]
-  )
-  const record = rows[0]
-  if (!record) {
-    throw new HttpError(400, 'VALIDATION_ERROR', 'Verification token is invalid or expired')
-  }
-
-  await pool.query(
-    'UPDATE email_verification_tokens SET consumed_at = now() WHERE id = $1',
-    [record.id]
-  )
-  await pool.query(
-    'UPDATE users SET email_verified_at = now() WHERE id = $1',
-    [record.user_id]
-  )
-  return me(record.user_id)
-}
-
-export async function resendVerification (user) {
-  if (user.emailVerifiedAt) {
-    throw new HttpError(409, 'CONFLICT', 'Email is already verified')
-  }
-  await storeAndSendVerification(user)
 }
 
 export async function forgotPassword (email) {

@@ -20,9 +20,6 @@ export default function Signup () {
       show(result.message)
       return
     }
-    if (!result.emailSent) {
-      show(result.emailError || 'Account created, but the verification email was not sent')
-    }
     router.replace('/(onboarding)')
   }
 

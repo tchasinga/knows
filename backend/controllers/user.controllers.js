@@ -17,10 +17,7 @@ export const signup = async (req, res) => {
       token: session.accessToken,
       refreshToken: session.refreshToken,
       user: session.user,
-      emailSent: session.emailSent,
-      message: session.emailSent
-        ? 'User created successfully'
-        : `User created, but verification email was not sent: ${session.emailError}`
+      message: 'User created successfully'
     })
   } catch (error) {
     return handleAuthError(res, error)

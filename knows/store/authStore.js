@@ -25,7 +25,7 @@ const useAuthStore = create(set => ({
       const data = await apiSend('/api/v1/auth/signup', null, 'POST', { name, email, password })
       await useAuthStore.getState().persistSession(data)
       set({ isLoading: false })
-      return { success: true, emailSent: data.emailSent, emailError: data.emailError }
+      return { success: true }
     } catch (error) {
       set({ isLoading: false })
       return {

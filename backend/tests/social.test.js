@@ -54,7 +54,6 @@ test('two users can sign up, connect, post, like, comment, and chat', async (t) 
 
   assert.equal(userA.status, 201)
   assert.equal(userB.status, 201)
-  assert.equal(typeof userA.payload.data.emailSent, 'boolean')
 
   const tokenA = userA.payload.data.accessToken
   const tokenB = userB.payload.data.accessToken

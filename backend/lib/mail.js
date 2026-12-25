@@ -110,15 +110,6 @@ export async function sendMail ({ to, subject, text }) {
   }
 }
 
-export async function sendVerificationEmail (email, token) {
-  const url = `${env.appUrl}/verify-email?token=${encodeURIComponent(token)}`
-  await sendMail({
-    to: email,
-    subject: 'Verify your Knows email',
-    text: `Verify your email by opening this link or pasting the token in the app:\n\n${url}\n\nToken: ${token}`
-  })
-}
-
 export async function sendPasswordResetEmail (email, token) {
   const url = `${env.appUrl}/reset-password?token=${encodeURIComponent(token)}`
   await sendMail({

@@ -13,7 +13,6 @@ export function mapUser (row, includePassword = false) {
     username: row.username,
     headline: row.headline || '',
     bio: row.bio || '',
-    emailVerifiedAt: row.email_verified_at,
     onboardingCompletedAt: row.onboarding_completed_at,
     profileVisibility: row.profile_visibility || 'public',
     connectionRequestPolicy: row.connection_request_policy || 'everyone',

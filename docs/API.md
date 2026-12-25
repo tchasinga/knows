@@ -14,8 +14,6 @@ Error: `{ "success": false, "error": { "code": "", "message": "" } }`
 - `POST /api/v1/auth/login` `{ email, password }`
 - `POST /api/v1/auth/refresh` `{ refreshToken }`
 - `POST /api/v1/auth/logout` `{ refreshToken }`
-- `POST /api/v1/auth/verify-email` `{ token }`
-- `POST /api/v1/auth/resend-verification`
 - `POST /api/v1/auth/forgot-password` `{ email }`
 - `POST /api/v1/auth/reset-password` `{ token, password }`
 - `GET /api/v1/auth/me`

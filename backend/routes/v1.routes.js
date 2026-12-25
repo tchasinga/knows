@@ -18,8 +18,7 @@ import {
   emailOnlySchema,
   refreshRequestSchema,
   resetPasswordSchema,
-  signinRequestSchema,
-  tokenRequestSchema
+  signinRequestSchema
 } from '../lib/schemas.js'
 
 const router = express.Router()
@@ -45,16 +44,6 @@ router.post('/auth/refresh', authLimiter, validateBody(refreshRequestSchema), as
 
 router.post('/auth/logout', protect, asyncHandler(async (req, res) => {
   await auth.logout(req.body.refreshToken)
-  return sendData(res, 200, { ok: true })
-}))
-
-router.post('/auth/verify-email', validateBody(tokenRequestSchema), asyncHandler(async (req, res) => {
-  const data = await auth.verifyEmail(req.body.token)
-  return sendData(res, 200, data)
-}))
-
-router.post('/auth/resend-verification', protect, asyncHandler(async (req, res) => {
-  await auth.resendVerification(req.user)
   return sendData(res, 200, { ok: true })
 }))
 

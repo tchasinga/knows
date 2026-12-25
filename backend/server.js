@@ -55,10 +55,6 @@ function tokenPage (title, token) {
 </html>`
 }
 
-app.get('/verify-email', (req, res) => {
-  res.type('html').send(tokenPage('Verify your Knows email', req.query.token))
-})
-
 app.get('/reset-password', (req, res) => {
   res.type('html').send(tokenPage('Reset your Knows password', req.query.token))
 })
