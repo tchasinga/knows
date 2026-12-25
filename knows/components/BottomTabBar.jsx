@@ -31,7 +31,7 @@ export const TabItem = forwardRef(function TabItem (
         Haptics.selectionAsync()
         props.onPress?.(event)
       }}
-      style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 }}
+      style={{ flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 }}
     >
       {isCreate ? (
         <View className={`h-9 w-9 items-center justify-center rounded-full ${isFocused ? 'bg-ink' : 'bg-fill'}`}>
@@ -42,10 +42,8 @@ export const TabItem = forwardRef(function TabItem (
       )}
       <Text
         numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.8}
-        className={`mt-1 text-[11px] ${isFocused ? 'font-semibold text-ink' : 'font-medium text-muted'}`}
-        style={{ maxWidth: '100%', textAlign: 'center' }}
+        className={`mt-1 text-[10px] ${isFocused ? 'font-semibold text-ink' : 'font-medium text-muted'}`}
+        style={{ maxWidth: '100%', textAlign: 'center', letterSpacing: -0.2 }}
       >
         {label}
       </Text>

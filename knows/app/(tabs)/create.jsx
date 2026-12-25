@@ -75,7 +75,7 @@ export default function Create () {
           ) : null}
           <Button label='Publish' onPress={submit} loading={loading} />
         </View>
-        <Text className='mt-4 px-1 text-sm leading-5 text-muted'>Images are compressed on device, then uploaded by the API.</Text>
+        <Text className='mt-4 px-1 text-sm leading-5 text-muted'>Photos are optional and compressed before upload.</Text>
       </ScrollView>
     </KeyboardAvoidingView>
   )

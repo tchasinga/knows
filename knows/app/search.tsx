@@ -11,7 +11,7 @@ import ScreenHeader from '../components/ui/ScreenHeader'
 import SearchField from '../components/ui/SearchField'
 import EmptyState from '../components/ui/EmptyState'
 import useAuthStore from '../store/authStore'
-import { apiGet } from '../lib/api/social'
+import { apiGet, apiSend } from '../lib/api/social'
 import { useToast } from '../components/ui/Toast'
 import { palette } from '../lib/theme'
 
@@ -62,6 +62,27 @@ export default function SearchScreen () {
   const imagePosts = posts.filter(post => post.images?.[0])
   const textPosts = posts.filter(post => !post.images?.[0])
 
+  const onLike = async (post: any) => {
+    const previous = posts
+    setPosts(current => current.map(item => item.id === post.id ? { ...item, liked: !item.liked, likeCount: item.liked ? item.likeCount - 1 : item.likeCount + 1 } : item))
+    try {
+      const updated = await apiSend(`/api/v1/posts/${post.id}/likes`, token, post.liked ? 'DELETE' : 'POST')
+      setPosts(current => current.map(item => item.id === post.id ? updated : item))
+    } catch (error) {
+      setPosts(previous)
+      show(error instanceof Error ? error.message : 'Could not update like')
+    }
+  }
+
+  const onSave = async (post: any) => {
+    try {
+      await apiSend(`/api/v1/posts/${post.id}/save`, token, post.saved ? 'DELETE' : 'POST')
+      setPosts(current => current.map(item => item.id === post.id ? { ...item, saved: !item.saved } : item))
+    } catch (error) {
+      show(error instanceof Error ? error.message : 'Could not save post')
+    }
+  }
+
   return (
     <View className='flex-1 bg-canvas'>
       <ScreenHeader title='Search' />
@@ -87,7 +108,7 @@ export default function SearchScreen () {
           <Text className='mb-2 mt-3 px-5 text-sm font-semibold uppercase tracking-wide text-muted'>Posts</Text>
         ) : null}
         {textPosts.map(post => (
-          <PostCard key={post.id} post={post} onLike={() => {}} onSave={() => {}} />
+          <PostCard key={post.id} post={post} onLike={onLike} onSave={onSave} />
         ))}
         {imagePosts.length > 0 ? (
           <View className='flex-row flex-wrap justify-between px-4'>
