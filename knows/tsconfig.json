@@ -3,8 +3,7 @@
   "compilerOptions": {
     "strict": true,
     "paths": {
-      "@/*": ["./*"],
-      "@knows/shared": ["../shared/index.d.ts"]
+      "@/*": ["./*"]
     }
   },
   "include": [
@@ -14,8 +13,6 @@
     "**/*.jsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts",
-    "nativewind-env.d.ts",
-    "../shared/**/*.ts",
-    "../shared/**/*.d.ts"
+    "nativewind-env.d.ts"
   ]
 }

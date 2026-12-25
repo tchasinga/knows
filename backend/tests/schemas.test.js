@@ -4,7 +4,7 @@ import {
   signinRequestSchema,
   signupRequestSchema,
   createBookRequestSchema
-} from '../index.js'
+} from '../lib/schemas.js'
 
 test('signup schema accepts a valid payload and normalizes gender', () => {
   const result = signupRequestSchema.parse({

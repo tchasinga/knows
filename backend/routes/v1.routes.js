@@ -20,7 +20,7 @@ import {
   resetPasswordSchema,
   signinRequestSchema,
   tokenRequestSchema
-} from '../../shared/index.js'
+} from '../lib/schemas.js'
 
 const router = express.Router()
 const upload = multer({

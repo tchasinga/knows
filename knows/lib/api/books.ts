@@ -6,7 +6,7 @@ import {
   type BooksListSuccess,
   type CreateBookRequest,
   type UserBooksSuccess
-} from '@knows/shared'
+} from './schemas'
 import { apiRequest } from './client'
 
 export async function listBooks (

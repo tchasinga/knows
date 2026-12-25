@@ -11,7 +11,7 @@ import { validateBody, validateQuery } from '../middleware/validate.js'
 import {
   bookListQuerySchema,
   createBookRequestSchema
-} from '../../shared/index.js'
+} from '../lib/schemas.js'
 
 const router = express.Router()
 

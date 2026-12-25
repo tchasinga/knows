@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test ../shared/tests/*.test.js"
+    "test": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/ui": "~58.2.1",

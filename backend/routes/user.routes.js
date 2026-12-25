@@ -4,7 +4,7 @@ import { validateBody } from '../middleware/validate.js'
 import {
   signinRequestSchema,
   signupRequestSchema
-} from '../../shared/index.js'
+} from '../lib/schemas.js'
 
 const router = express.Router()
 

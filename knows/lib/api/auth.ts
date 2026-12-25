@@ -5,7 +5,7 @@ import {
   type AuthSuccess,
   type SigninRequest,
   type SignupRequest
-} from '@knows/shared'
+} from './schemas'
 import { apiRequest } from './client'
 
 export async function signup (input: SignupRequest): Promise<AuthSuccess> {

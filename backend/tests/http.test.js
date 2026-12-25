@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { sendError, sendSuccess, zodDetails } from '../lib/http.js'
-import { signupRequestSchema } from '../../shared/index.js'
+import { signupRequestSchema } from '../lib/schemas.js'
 
 function createMockRes () {
   return {

@@ -1,4 +1,4 @@
-import { apiErrorSchema, type ApiErrorBody } from '@knows/shared'
+import { apiErrorSchema, type ApiErrorBody } from './schemas'
 
 export class ApiError extends Error {
   status: number
