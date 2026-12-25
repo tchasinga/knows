@@ -26,7 +26,7 @@ export function loadEnv () {
     smtpUser: process.env.SMTP_USER,
     smtpPass: process.env.SMTP_PASS,
     smtpFrom: process.env.SMTP_FROM,
-    appUrl: process.env.APP_URL || 'http://localhost:8000',
+    appUrl: process.env.APP_URL || 'https://knows.onrender.com',
     expoAccessToken: process.env.EXPO_ACCESS_TOKEN
   }
 }
