@@ -1,7 +1,1 @@
-const apiUrl = process.env.EXPO_PUBLIC_API_URL
-
-if (!apiUrl) {
-  throw new Error('EXPO_PUBLIC_API_URL is required')
-}
-
-export const API_URL = apiUrl.replace(/\/$/, '')
+export const API_URL = 'https://knows.onrender.com'

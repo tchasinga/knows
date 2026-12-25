@@ -71,6 +71,15 @@ const useAuthStore = create(set => ({
         hydrated: true
       })
     } catch (error) {
+      const unauthorized = error instanceof ApiError && error.status === 401
+      if (unauthorized) {
+        await AsyncStorage.removeItem('user')
+        await deleteSecureItem('accessToken')
+        await deleteSecureItem('refreshToken')
+        set({ user: null, token: null, refreshToken: null, hydrated: true })
+        return
+      }
+
       console.error('Error checking authentication:', error)
       set({ hydrated: true })
     }
