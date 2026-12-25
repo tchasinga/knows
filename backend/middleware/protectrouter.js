@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken'
-import dotenv from 'dotenv'
 import User from '../models/user.models.js'
+import { loadEnv } from '../lib/env.js'
+import { sendError } from '../lib/http.js'
 
-dotenv.config()
+const env = loadEnv()
 
 const protect = async (req, res, next) => {
   try {
@@ -16,21 +17,21 @@ const protect = async (req, res, next) => {
     }
 
     if (!token) {
-      return res.status(401).json({ message: 'Not authorized, no token' })
+      return sendError(res, 401, 'UNAUTHENTICATED', 'Not authorized, no token')
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET)
+    const decoded = jwt.verify(token, env.jwtSecret)
 
     req.user = await User.findUserById(decoded.id)
 
     if (!req.user) {
-      return res.status(401).json({ message: 'User not found' })
+      return sendError(res, 401, 'UNAUTHENTICATED', 'User not found')
     }
 
     next()
   } catch (error) {
     console.error('Error in protect middleware:', error)
-    res.status(401).json({ message: 'Not authorized, token failed' })
+    return sendError(res, 401, 'UNAUTHENTICATED', 'Not authorized, token failed')
   }
 }
 

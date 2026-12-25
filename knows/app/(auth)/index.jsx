@@ -7,7 +7,6 @@ import {
   Platform,
   KeyboardAvoidingView
 } from 'react-native'
-import styles from '../../assets/styles/login.styles.js'
 import { useState } from 'react'
 import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -19,46 +18,49 @@ export default function Login () {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
 
-  const { user, token, isLoading, login } = useAuthStore()
+  const { isLoading, login } = useAuthStore()
 
-  const handleLogin = () => {
-    const result = login(email, password)
-
-    if (result) {
-      console.log('Login successful:', user)
-      console.log('Token:', token)
-    } else {
-    }
+  const handleLogin = async () => {
+    await login(email, password)
   }
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className='flex-1'
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
-      <View style={styles.container}>
-        <View style={styles.topIllustration}>
-          <Image
-            source={require('../../assets/images/Bookshop-amico.png')}
-            style={styles.illustrationImage}
-          />
+      <View className='flex-1 justify-center bg-background p-5'>
+        <View className='w-full items-center'>
+          <View style={{ width: '75%', aspectRatio: 1 }}>
+            <Image
+              source={require('../../assets/images/Bookshop-amico.png')}
+              style={{ width: '100%', height: '100%' }}
+            />
+          </View>
         </View>
-        {/* addinng form here for data collection */}
-        <View style={styles.card}>
-          <View style={styles.formContainer}>
-            {/* EMAIL */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Email</Text>
-              <View style={styles.inputContainer}>
+        <View
+          className='mt-2.5 rounded-2xl border-2 border-line bg-card p-6'
+          style={{
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            elevation: 4
+          }}
+        >
+          <View className='mb-4'>
+            <View className='mb-5'>
+              <Text className='mb-2 text-sm font-medium text-textPrimary'>Email</Text>
+              <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
                 <Ionicons
                   name='mail-outline'
                   size={24}
                   color='black'
-                  style={styles.inputIcon}
+                  style={{ marginRight: 10 }}
                 />
                 <TextInput
-                  style={styles.input}
+                  className='h-12 flex-1 text-textDark'
                   placeholder='Enter your email'
+                  placeholderTextColor='#767676'
                   value={email}
                   onChangeText={setEmail}
                   keyboardType='email-address'
@@ -68,18 +70,19 @@ export default function Login () {
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.inputContainer}>
+          <View className='mb-5'>
+            <Text className='mb-2 text-sm font-medium text-textPrimary'>Password</Text>
+            <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
               <Ionicons
                 name='lock-closed-outline'
                 size={24}
                 color='black'
-                style={styles.inputIcon}
+                style={{ marginRight: 10 }}
               />
               <TextInput
-                style={styles.input}
+                className='h-12 flex-1 text-textDark'
                 placeholder='Enter your password'
+                placeholderTextColor='#767676'
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -93,22 +96,29 @@ export default function Login () {
             </View>
           </View>
           <TouchableOpacity
-            style={styles.button}
+            className='mt-4 h-[50px] items-center justify-center rounded-xl bg-primary'
+            style={{
+              shadowColor: '#000000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              elevation: 2
+            }}
             onPress={handleLogin}
             disabled={isLoading}
           >
             {isLoading ? (
               <ActivityIndicator size='small' color='#fff' />
             ) : (
-              <Text style={styles.buttonText}>Login</Text>
+              <Text className='text-base font-semibold text-white'>Login</Text>
             )}
           </TouchableOpacity>
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Don&apos;t have an account? </Text>
+          <View className='mt-6 flex-row justify-center'>
+            <Text className='mr-1.5 text-textSecondary'>Don&apos;t have an account? </Text>
             <Link href='/signup' asChild>
               <TouchableOpacity>
-                <Text style={styles.link}>Sign Up</Text>
+                <Text className='font-semibold text-primary'>Sign Up</Text>
               </TouchableOpacity>
             </Link>
           </View>

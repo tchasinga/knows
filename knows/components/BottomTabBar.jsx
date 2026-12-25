@@ -4,7 +4,6 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Haptics from 'expo-haptics'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import COLORS from '../constant/colors'
-import styles from '../assets/styles/tabs.styles'
 
 export const TabItem = forwardRef(function TabItem (
   { isFocused, icon, activeIcon, label, ...props },
@@ -21,19 +20,21 @@ export const TabItem = forwardRef(function TabItem (
         Haptics.selectionAsync()
         props.onPress?.(event)
       }}
-      style={({ pressed }) => [
-        props.style,
-        styles.tabItem,
-        isFocused && styles.tabItemActive,
-        pressed && styles.pressed
-      ]}
+      className={`flex-1 flex-col items-center justify-center rounded-[20px] py-1.5 ${
+        isFocused ? 'bg-background' : ''
+      }`}
+      style={({ pressed }) => [props.style, pressed && { opacity: 0.82 }]}
     >
       <Ionicons
         name={isFocused ? activeIcon : icon}
         size={22}
         color={isFocused ? COLORS.primary : COLORS.textSecondary}
       />
-      <Text style={[styles.tabLabel, isFocused && styles.tabLabelActive]}>
+      <Text
+        className={`text-[11px] font-semibold ${
+          isFocused ? 'text-primary' : 'text-textSecondary'
+        }`}
+      >
         {label}
       </Text>
     </Pressable>
@@ -52,16 +53,28 @@ export const CreateTab = forwardRef(function CreateTab ({ isFocused, ...props },
         Haptics.selectionAsync()
         props.onPress?.(event)
       }}
-      style={({ pressed }) => [
-        props.style,
-        styles.createSlot,
-        pressed && styles.pressed
-      ]}
+      className='flex-1 flex-col items-center justify-end -mt-[22px]'
+      style={({ pressed }) => [props.style, pressed && { opacity: 0.82 }]}
     >
-      <View style={[styles.createButton, isFocused && styles.createButtonActive]}>
+      <View
+        className={`h-[58px] w-[58px] items-center justify-center rounded-full border-4 border-white ${
+          isFocused ? 'bg-textPrimary' : 'bg-primary'
+        }`}
+        style={{
+          shadowColor: COLORS.primary,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: 0.35,
+          shadowRadius: 10,
+          elevation: 8
+        }}
+      >
         <Ionicons name='add' size={30} color={COLORS.white} />
       </View>
-      <Text style={[styles.createLabel, isFocused && styles.createLabelActive]}>
+      <Text
+        className={`mt-1 text-[11px] font-bold ${
+          isFocused ? 'text-textPrimary' : 'text-textSecondary'
+        }`}
+      >
         Create
       </Text>
     </Pressable>
@@ -74,10 +87,17 @@ export default function BottomTabBar ({ style, children, ...props }) {
   return (
     <View
       {...props}
+      className='absolute left-4 right-4 min-h-[72px] flex-row items-end justify-between rounded-[28px] border border-line bg-white px-2.5 py-2.5'
       style={[
         style,
-        styles.bar,
-        { bottom: Math.max(insets.bottom, 12) }
+        {
+          bottom: Math.max(insets.bottom, 12),
+          shadowColor: COLORS.black,
+          shadowOffset: { width: 0, height: 8 },
+          shadowOpacity: 0.12,
+          shadowRadius: 16,
+          elevation: 10
+        }
       ]}
     >
       {children}

@@ -9,12 +9,11 @@ import {
   ActivityIndicator,
   Alert
 } from 'react-native'
-import styles from '../../assets/styles/signup.styles'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import useAuthStore from '../../store/authStore'
 
-export default function Signup() {
+export default function Signup () {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,19 +24,16 @@ export default function Signup() {
   const router = useRouter()
 
   const handleSignup = async () => {
-    // Validate fields before submission
     if (!name.trim() || !email.trim() || !password.trim() || !gender.trim()) {
       Alert.alert('Please fill all fields', 'All fields are required to create an account.')
       return
     }
 
-    // Basic email validation
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       Alert.alert('Invalid Email', 'Please enter a valid email address.')
       return
     }
 
-    // Password strength check (optional)
     if (password.length < 8) {
       Alert.alert('Weak Password', 'Password should be at least 8 characters long.')
       return
@@ -49,7 +45,7 @@ export default function Signup() {
         Alert.alert(
           'Registration Successful',
           'You have successfully registered.',
-          [{ text: 'OK',  }]
+          [{ text: 'OK' }]
         )
       } else {
         Alert.alert('Registration Failed', result.message || 'An error occurred during registration.')
@@ -62,29 +58,39 @@ export default function Signup() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className='flex-1'
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
     >
-      <View style={styles.container}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Create an Account</Text>
-            <Text style={styles.subtitle}>Sign up to get started</Text>
+      <View className='flex-1 justify-center bg-background p-5'>
+        <View
+          className='rounded-2xl border-2 border-line bg-card p-6'
+          style={{
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
+            elevation: 4
+          }}
+        >
+          <View className='mb-8 items-center'>
+            <Text className='mb-2 text-[32px] font-bold text-primary'>Create an Account</Text>
+            <Text className='text-center text-base text-textSecondary'>Sign up to get started</Text>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Username</Text>
-            <View style={styles.inputContainer}>
+          <View className='mb-5'>
+            <Text className='mb-2 text-sm font-medium text-textPrimary'>Username</Text>
+            <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
               <Ionicons
                 name='person-outline'
                 size={24}
                 color='black'
-                style={styles.inputIcon}
+                style={{ marginRight: 10 }}
               />
               <TextInput
-                style={styles.input}
+                className='h-12 flex-1 text-textDark'
                 placeholder='Enter your username'
+                placeholderTextColor='#767676'
                 value={name}
                 onChangeText={setName}
                 keyboardType='default'
@@ -94,18 +100,19 @@ export default function Signup() {
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Email</Text>
-            <View style={styles.inputContainer}>
+          <View className='mb-5'>
+            <Text className='mb-2 text-sm font-medium text-textPrimary'>Email</Text>
+            <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
               <Ionicons
                 name='mail-outline'
                 size={24}
                 color='black'
-                style={styles.inputIcon}
+                style={{ marginRight: 10 }}
               />
               <TextInput
-                style={styles.input}
+                className='h-12 flex-1 text-textDark'
                 placeholder='example@email.com'
+                placeholderTextColor='#767676'
                 value={email}
                 onChangeText={setEmail}
                 keyboardType='email-address'
@@ -116,18 +123,19 @@ export default function Signup() {
             </View>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.inputContainer}>
+          <View className='mb-5'>
+            <Text className='mb-2 text-sm font-medium text-textPrimary'>Password</Text>
+            <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
               <Ionicons
                 name='lock-closed-outline'
                 size={24}
                 color='black'
-                style={styles.inputIcon}
+                style={{ marginRight: 10 }}
               />
               <TextInput
-                style={styles.input}
+                className='h-12 flex-1 text-textDark'
                 placeholder='Enter your password'
+                placeholderTextColor='#767676'
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
@@ -142,21 +150,21 @@ export default function Signup() {
                 />
               </TouchableOpacity>
             </View>
-            <Text style={styles.passwordHint}>Use at least 8 characters</Text>
           </View>
 
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>Gender</Text>
-            <View style={styles.inputContainer}>
+          <View className='mb-5'>
+            <Text className='mb-2 text-sm font-medium text-textPrimary'>Gender</Text>
+            <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
               <Ionicons
                 name='person-outline'
                 size={24}
                 color='black'
-                style={styles.inputIcon}
+                style={{ marginRight: 10 }}
               />
               <TextInput
-                style={styles.input}
+                className='h-12 flex-1 text-textDark'
                 placeholder='male/female/other'
+                placeholderTextColor='#767676'
                 value={gender}
                 onChangeText={setGender}
                 keyboardType='default'
@@ -166,7 +174,16 @@ export default function Signup() {
           </View>
 
           <TouchableOpacity
-            style={[styles.button, isLoading && styles.disabledButton]}
+            className={`mt-4 h-[50px] items-center justify-center rounded-xl bg-primary ${
+              isLoading ? 'opacity-70' : ''
+            }`}
+            style={{
+              shadowColor: '#000000',
+              shadowOffset: { width: 0, height: 2 },
+              shadowOpacity: 0.1,
+              shadowRadius: 4,
+              elevation: 2
+            }}
             onPress={handleSignup}
             disabled={isLoading}
             activeOpacity={0.8}
@@ -174,14 +191,14 @@ export default function Signup() {
             {isLoading ? (
               <ActivityIndicator size='small' color='#fff' />
             ) : (
-              <Text style={styles.buttonText}>Sign Up</Text>
+              <Text className='text-base font-semibold text-white'>Sign Up</Text>
             )}
           </TouchableOpacity>
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Already have an account? </Text>
+          <View className='mt-6 flex-row justify-center'>
+            <Text className='mr-1.5 text-textSecondary'>Already have an account? </Text>
             <TouchableOpacity onPress={() => router.back()}>
-              <Text style={styles.link}>Log In</Text>
+              <Text className='font-semibold text-primary'>Log In</Text>
             </TouchableOpacity>
           </View>
         </View>

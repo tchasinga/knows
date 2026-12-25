@@ -1,21 +1,13 @@
 import Book from '../models/books.models.js'
 import cloudinary from '../db/cloudinary.js'
+import { sendError, sendSuccess } from '../lib/http.js'
 
 export const createBook = async (req, res) => {
   try {
     const { title, caption, image, rating } = req.body
-    const numericRating = Number(rating)
-
-    if (!title || !caption || !image || rating === undefined || rating === '') {
-      return res.status(400).json({ message: 'All fields are required' })
-    }
 
     if (!req.user || !req.user._id) {
-      return res.status(401).json({ message: 'Not authenticated' })
-    }
-
-    if (Number.isNaN(numericRating) || numericRating < 0 || numericRating > 5) {
-      return res.status(400).json({ message: 'Rating must be between 0 and 5' })
+      return sendError(res, 401, 'UNAUTHENTICATED', 'Not authenticated')
     }
 
     const result = await cloudinary.uploader.upload(image, {
@@ -28,33 +20,30 @@ export const createBook = async (req, res) => {
       title,
       caption,
       image: result.secure_url,
-      rating: numericRating,
+      rating,
       userId: req.user._id
     })
 
-    res
-      .status(201)
-      .json({ message: 'Book created successfully', book: newBook })
+    return sendSuccess(res, 201, {
+      message: 'Book created successfully',
+      book: newBook
+    })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    return sendError(res, 500, 'INTERNAL', error.message || 'Internal server error')
   }
 }
 
 export const getAllBooks = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1
-    const limit = parseInt(req.query.limit) || 3
+    const page = req.query.page
+    const limit = req.query.limit
     const skip = (page - 1) * limit
 
     const books = await Book.findBooks({ skip, limit })
     const totalBooks = await Book.countBooks()
-    const totalPages = Math.ceil(totalBooks / limit)
+    const totalPages = Math.ceil(totalBooks / limit) || 0
 
-    if (!books || books.length === 0) {
-      return res.status(404).json({ message: 'No books found' })
-    }
-
-    res.status(200).json({
+    return sendSuccess(res, 200, {
       message: 'Books fetched successfully',
       books,
       currentPage: page,
@@ -63,7 +52,7 @@ export const getAllBooks = async (req, res) => {
       totalPages
     })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    return sendError(res, 500, 'INTERNAL', error.message || 'Internal server error')
   }
 }
 
@@ -73,11 +62,11 @@ export const getBookById = async (req, res) => {
       populateUserName: true
     })
     if (!book) {
-      return res.status(404).json({ message: 'Book not found' })
+      return sendError(res, 404, 'NOT_FOUND', 'Book not found')
     }
-    res.status(200).json(book)
+    return sendSuccess(res, 200, { book })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    return sendError(res, 500, 'INTERNAL', error.message || 'Internal server error')
   }
 }
 
@@ -85,13 +74,11 @@ export const deleteBook = async (req, res) => {
   try {
     const book = await Book.findBookById(req.params.id)
     if (!book) {
-      return res.status(404).json({ message: 'Book not found' })
+      return sendError(res, 404, 'NOT_FOUND', 'Book not found')
     }
 
     if (book.user.toString() !== req.user._id.toString()) {
-      return res
-        .status(401)
-        .json({ message: 'Not authorized to delete this book' })
+      return sendError(res, 401, 'FORBIDDEN', 'Not authorized to delete this book')
     }
 
     if (book.image && book.image.includes('cloudinary')) {
@@ -104,27 +91,23 @@ export const deleteBook = async (req, res) => {
     }
 
     await Book.deleteBookById(book._id)
-    res.status(200).json({ message: 'Book deleted successfully' })
+    return sendSuccess(res, 200, { message: 'Book deleted successfully' })
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    return sendError(res, 500, 'INTERNAL', error.message || 'Internal server error')
   }
 }
 
 export const getBookforUser = async (req, res) => {
   try {
     if (!req.user?._id) {
-      return res.status(401).json({ message: 'Unauthorized' })
+      return sendError(res, 401, 'UNAUTHENTICATED', 'Unauthorized')
     }
 
     const books = await Book.findBooksByUserId(req.user._id)
 
-    res.status(200).json({ success: true, books })
+    return sendSuccess(res, 200, { books })
   } catch (error) {
     console.error('Error fetching user books:', error)
-    res.status(500).json({
-      success: false,
-      message: 'Failed to fetch user books',
-      error: error.message
-    })
+    return sendError(res, 500, 'INTERNAL', 'Failed to fetch user books')
   }
 }

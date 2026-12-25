@@ -1,4 +1,3 @@
-/* eslint-disable no-unused-vars */
 import { useState, useCallback } from 'react'
 import {
   View,
@@ -12,13 +11,14 @@ import {
   ActivityIndicator
 } from 'react-native'
 import { useRouter } from 'expo-router'
-import styles from '../../assets/styles/create.styles.js'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import COLORS from '../../constant/colors'
 import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { File } from 'expo-file-system'
 import useAuthStore from '../../store/authStore.js'
+import { createBook } from '../../lib/api/books'
+import { ApiError } from '../../lib/api/errors'
 
 export default function Create () {
   const [title, setTitle] = useState('')
@@ -38,7 +38,6 @@ export default function Create () {
 
     try {
       setLoading(true)
-      // get file extension from uri or default to jpeg
 
       if (!token) {
         Alert.alert('Error', 'You need to be logged in to post a book')
@@ -53,34 +52,28 @@ export default function Create () {
 
       const imageDataUrl = `data:${imageType};base64,${imageBase64}`
 
-      const response = await fetch('https://knows.onrender.com/api/v2/book', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}` // Must be exactly "Bearer [token]"
-        },
-        body: JSON.stringify({
-          title,
-          caption,
-          rating: rating.toString(),
-          image: imageDataUrl
-        })
+      await createBook(token, {
+        title,
+        caption,
+        rating: rating.toString(),
+        image: imageDataUrl
       })
-      const data = await response.json()
-      if (response.ok) {
-        Alert.alert('Success', 'Book posted successfully!')
-        setTitle('')
-        setCaption('')
-        setImage(null)
-        setImageBase64(null)
-        setRating(2)
-        router.push('/(tabs)')
-      } else {
-        Alert.alert('Error', data.message || 'Something went wrong.')
-      }
+
+      Alert.alert('Success', 'Book posted successfully!')
+      setTitle('')
+      setCaption('')
+      setImage(null)
+      setImageBase64(null)
+      setRating(2)
+      router.push('/(tabs)')
     } catch (error) {
       console.error('Error:', error)
-      Alert.alert('Error', 'Something went wrong while posting the book.')
+      Alert.alert(
+        'Error',
+        error instanceof ApiError
+          ? error.message
+          : 'Something went wrong while posting the book.'
+      )
     } finally {
       setLoading(false)
     }
@@ -114,19 +107,19 @@ export default function Create () {
             (await new File(result.assets[0].uri).base64())
         )
       }
-    } catch (error) {
+    } catch {
       Alert.alert('Error', 'Something went wrong while uploading the image.')
     }
   }
 
   const renderRatingPicker = useCallback(() => {
     return (
-      <View style={styles.ratingContainer}>
+      <View className='flex-row items-center justify-around rounded-xl border border-line bg-input p-2'>
         {[1, 2, 3, 4, 5].map(i => (
           <TouchableOpacity
             key={i}
             onPress={() => setRating(i)}
-            style={styles.starButton}
+            className='p-2'
           >
             <Ionicons
               name={i <= rating ? 'star' : 'star-outline'}
@@ -141,31 +134,43 @@ export default function Create () {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      className='flex-1'
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 60 : 0}
     >
       <ScrollView
-        contentContainerStyle={styles.container}
+        contentContainerClassName='grow bg-background p-4 pb-32'
         keyboardShouldPersistTaps='handled'
       >
-        <View style={styles.card}>
-          <Text style={styles.title}>Create a new books post</Text>
-          <Text style={styles.subtitle}>Share your thoughts and reviews</Text>
+        <View
+          className='my-4 rounded-2xl border border-line bg-card p-5'
+          style={{
+            shadowColor: '#000000',
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1,
+            shadowRadius: 8,
+            elevation: 3
+          }}
+        >
+          <Text className='mb-2 text-2xl font-bold text-textPrimary'>Create a new books post</Text>
+          <Text className='mb-8 text-center text-sm text-textSecondary'>
+            Share your thoughts and reviews
+          </Text>
 
-          <View style={styles.form}>
-            <View style={styles.formGroup}>
-              <Text style={styles.label}>Book Title</Text>
-              <View style={styles.inputContainer}>
+          <View className='mb-4'>
+            <View className='mb-5'>
+              <Text className='mb-2 mt-3 text-sm font-medium text-textPrimary'>Book Title</Text>
+              <View className='flex-row items-center rounded-xl border border-line bg-input px-3'>
                 <Ionicons
                   name='book-outline'
                   size={24}
                   color='black'
-                  style={styles.inputIcon}
+                  style={{ marginRight: 10 }}
                 />
                 <TextInput
-                  style={styles.input}
+                  className='h-12 flex-1 text-textDark'
                   placeholder='Enter the book title'
+                  placeholderTextColor='#767676'
                   value={title}
                   onChangeText={setTitle}
                   keyboardType='default'
@@ -175,39 +180,39 @@ export default function Create () {
               </View>
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Pick rating</Text>
+            <View className='mb-5'>
+              <Text className='mb-2 text-sm font-medium text-textPrimary'>Pick rating</Text>
               {renderRatingPicker()}
             </View>
 
-            <View style={styles.formGroup}>
-              <Text style={styles.label}>Upload Image</Text>
+            <View className='mb-5'>
+              <Text className='mb-2 mt-3 text-sm font-medium text-textPrimary'>Upload Image</Text>
               <TouchableOpacity
-                style={styles.imagePicker}
+                className='h-[200px] w-full overflow-hidden rounded-xl border border-line bg-input'
                 onPress={handleImageUpload}
               >
                 {image ? (
-                  <Image source={{ uri: image }} style={styles.previewImage} />
+                  <Image source={{ uri: image }} style={{ width: '100%', height: '100%' }} />
                 ) : (
-                  <View style={styles.placeholderContainer}>
+                  <View className='h-full w-full items-center justify-center'>
                     <Ionicons
                       name='image-outline'
                       size={24}
                       color={COLORS.textSecondary}
-                      style={styles.placeholderIcon}
                     />
-                    <Text style={styles.placeholderText}>Select an image</Text>
+                    <Text className='mt-2 text-textSecondary'>Select an image</Text>
                   </View>
                 )}
               </TouchableOpacity>
             </View>
 
-            <View style={styles.formGroup}>
-              <Text style={styles.label}>Book description</Text>
+            <View className='mb-5'>
+              <Text className='mb-2 mt-3 text-sm font-medium text-textPrimary'>Book description</Text>
               <TextInput
-                style={styles.textArea}
+                className='h-[100px] rounded-xl border border-line bg-input p-3 text-textDark'
                 textAlignVertical='top'
                 placeholder='Enter the book description'
+                placeholderTextColor='#767676'
                 value={caption}
                 onChangeText={setCaption}
                 keyboardType='default'
@@ -218,21 +223,28 @@ export default function Create () {
             </View>
 
             <TouchableOpacity
-              style={styles.button}
+              className='mt-4 h-[50px] flex-row items-center justify-center rounded-xl bg-primary'
+              style={{
+                shadowColor: '#000000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.1,
+                shadowRadius: 4,
+                elevation: 2
+              }}
               onPress={handleSubmit}
               disabled={loading}
             >
               {loading ? (
                 <ActivityIndicator size='small' color='#fff' />
               ) : (
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View className='flex-row items-center'>
                   <Ionicons
                     name='cloud-upload-outline'
                     size={24}
                     color='white'
-                    style={styles.buttonIcon}
+                    style={{ marginRight: 8 }}
                   />
-                  <Text style={styles.buttonText}>Post a book</Text>
+                  <Text className='text-base font-semibold text-white'>Post a book</Text>
                 </View>
               )}
             </TouchableOpacity>

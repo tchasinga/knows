@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises'
+import { readdir, readFile } from 'fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import dotenv from 'dotenv'
@@ -8,9 +8,43 @@ dotenv.config()
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+async function applySqlFile (clientOrPool, filePath) {
+  const sql = await readFile(filePath, 'utf8')
+  await clientOrPool.query(sql)
+}
+
 export async function migrate (clientOrPool) {
-  const schema = await readFile(path.join(__dirname, 'schema.sql'), 'utf8')
-  await clientOrPool.query(schema)
+  await applySqlFile(clientOrPool, path.join(__dirname, 'schema.sql'))
+  await applySqlFile(
+    clientOrPool,
+    path.join(__dirname, 'migrations/001_schema_migrations.sql')
+  )
+
+  const migrationsDir = path.join(__dirname, 'migrations')
+  const files = (await readdir(migrationsDir))
+    .filter(file => file.endsWith('.sql'))
+    .sort()
+
+  for (const file of files) {
+    const id = file.replace(/\.sql$/, '')
+    const existing = await clientOrPool.query(
+      'SELECT 1 FROM schema_migrations WHERE id = $1',
+      [id]
+    )
+
+    if (existing.rowCount > 0) {
+      continue
+    }
+
+    if (file !== '001_schema_migrations.sql') {
+      await applySqlFile(clientOrPool, path.join(migrationsDir, file))
+    }
+
+    await clientOrPool.query(
+      'INSERT INTO schema_migrations (id) VALUES ($1) ON CONFLICT (id) DO NOTHING',
+      [id]
+    )
+  }
 }
 
 async function run () {

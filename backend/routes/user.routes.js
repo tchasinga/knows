@@ -1,12 +1,14 @@
 import express from 'express'
 import { signup, signin } from '../controllers/user.controllers.js'
+import { validateBody } from '../middleware/validate.js'
+import {
+  signinRequestSchema,
+  signupRequestSchema
+} from '../../shared/index.js'
 
-// initialize express router
 const router = express.Router()
 
-// Route for user signup
-router.post('/signup', signup)
-router.post('/signin', signin)
+router.post('/signup', validateBody(signupRequestSchema), signup)
+router.post('/signin', validateBody(signinRequestSchema), signin)
 
-// Export the router
 export default router

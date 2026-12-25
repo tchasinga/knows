@@ -1,3 +1,4 @@
+import '../global.css'
 import { useEffect } from 'react'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -5,7 +6,7 @@ import SafeScreen from '../components/SafeScreen'
 import { StatusBar } from 'expo-status-bar'
 import useAuthStore from '../store/authStore.js'
 
-export default function RootLayout() {
+export default function RootLayout () {
   const router = useRouter()
   const segments = useSegments()
   const { checkAuth, user, token } = useAuthStore()

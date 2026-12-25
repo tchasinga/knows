@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Alert } from 'react-native'
+import { signin, signup } from '../lib/api/auth'
+import { ApiError } from '../lib/api/errors'
 
 const useAuthStore = create(set => ({
   user: null,
@@ -9,35 +11,28 @@ const useAuthStore = create(set => ({
   register: async (name, email, password, gender) => {
     set({ isLoading: true })
     try {
-      const response = await fetch('https://knows.onrender.com/api/v1/user/signup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ name, email, password, gender })
-      })
-      const data = await response.json()
-      if (response.ok) {
-        set({ user: data.user, token: data.token, isLoading: false })
-        await AsyncStorage.setItem('user', JSON.stringify(data.user))
-        await AsyncStorage.setItem('token', data.token)
-        console.log('Registration successful:', data)
+      const data = await signup({ name, email, password, gender })
+      set({ user: data.user, token: data.token, isLoading: false })
+      await AsyncStorage.setItem('user', JSON.stringify(data.user))
+      await AsyncStorage.setItem('token', data.token)
 
-        return {
-          success: true,
-          message: 'Registration successful',
-          user: data.user,
-          token: data.token
-        }
-      } else {
-        console.error('Registration failed:', data.message)
-        set({ isLoading: false })
+      return {
+        success: true,
+        message: 'Registration successful',
+        user: data.user,
+        token: data.token
       }
     } catch (error) {
       set({ isLoading: false })
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : error instanceof Error
+            ? error.message
+            : 'Error during registration'
       return {
         success: false,
-        message: 'Error during registration',
+        message,
         error
       }
     }
@@ -64,42 +59,28 @@ const useAuthStore = create(set => ({
   login: async (email, password) => {
     set({ isLoading: true })
     try {
-      const response = await fetch('https://knows.onrender.com/api/v1/user/signin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ email, password })
-      })
-      const data = await response.json()
-      if (response.ok) {
-        set({ user: data.user, token: data.token, isLoading: false })
-        await AsyncStorage.setItem('user', JSON.stringify(data.user))
-        Alert.alert('Login Successful', 'You have successfully logged in.', [
-          {
-            text: 'OK',
-            onPress: () => {
-              // Navigate to the home screen or perform any other action
-            }
-          }
-        ])
-        await AsyncStorage.setItem('token', data.token)
-        console.log('Login successful:', data)
-      } else {
-        console.error('Login failed:', data.message)
-        Alert.alert('Login Failed', data.message, [
-          {
-            text: 'OK',
-            onPress: () => {
-              // Handle the error
-            }
-          }
-        ])
-        set({ isLoading: false })
-      }
+      const data = await signin({ email, password })
+      set({ user: data.user, token: data.token, isLoading: false })
+      await AsyncStorage.setItem('user', JSON.stringify(data.user))
+      await AsyncStorage.setItem('token', data.token)
+      Alert.alert('Login Successful', 'You have successfully logged in.', [
+        {
+          text: 'OK'
+        }
+      ])
+      return { success: true }
     } catch (error) {
-      console.error('Error during login:', error)
+      const message =
+        error instanceof ApiError
+          ? error.message
+          : 'Login failed'
+      Alert.alert('Login Failed', message, [
+        {
+          text: 'OK'
+        }
+      ])
       set({ isLoading: false })
+      return { success: false, message }
     }
   }
 }))
