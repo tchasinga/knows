@@ -10,6 +10,8 @@ import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 
+const STEPS = ['Profile', 'Interests', 'People']
+
 export default function Onboarding () {
   const token = useAuthStore(state => state.token)
   const refreshMe = useAuthStore(state => state.refreshMe)
@@ -38,6 +40,13 @@ export default function Onboarding () {
         .map(item => ({ ...item, category: category.name }))
     )
   }, [categories, query])
+
+  const selectedNames = useMemo(() => {
+    const lookup = new Map(interests.concat(
+      categories.flatMap(category => category.interests)
+    ).map(item => [item.id, item.name]))
+    return selected.map(id => lookup.get(id)).filter(Boolean)
+  }, [categories, interests, selected])
 
   const saveProfile = async () => {
     setLoading(true)
@@ -79,9 +88,14 @@ export default function Onboarding () {
   }
 
   return (
-    <ScrollView className='flex-1 bg-paper' contentContainerStyle={{ padding: 24, paddingBottom: 48 }}>
-      <Text className='mb-2 text-3xl font-bold text-ink'>Set up your profile</Text>
-      <Text className='mb-6 text-muted'>Step {step + 1} of 3</Text>
+    <ScrollView className='flex-1 bg-canvas' contentContainerStyle={{ padding: 24, paddingBottom: 48 }}>
+      <Text className='mb-2 text-[32px] font-bold tracking-tight text-ink'>Set up your profile</Text>
+      <Text className='mb-5 text-base text-muted'>Step {step + 1} of 3 · {STEPS[step]}</Text>
+      <View className='mb-8 flex-row'>
+        {STEPS.map((label, index) => (
+          <View key={label} className={`mr-2 h-1.5 flex-1 rounded-full ${index <= step ? 'bg-ink' : 'bg-fill'}`} />
+        ))}
+      </View>
 
       {step === 0 && (
         <View>
@@ -95,11 +109,18 @@ export default function Onboarding () {
       {step === 1 && (
         <View>
           <Text className='mb-4 text-base text-ink'>{selected.length} interests selected</Text>
-          <Button label='Choose interests' onPress={() => setSheet(true)} />
+          {selectedNames.length > 0 ? (
+            <View className='mb-4 flex-row flex-wrap'>
+              {selectedNames.map(name => (
+                <Chip key={name} label={name} selected />
+              ))}
+            </View>
+          ) : null}
+          <Button label='Choose interests' variant='secondary' onPress={() => setSheet(true)} />
           <View className='h-3' />
           <Button label='Continue' onPress={saveInterests} loading={loading} />
           <Sheet visible={sheet} title='Interests' onClose={() => setSheet(false)}>
-            <Input label='Search' value={query} onChangeText={setQuery} />
+            <Input label='Search' value={query} onChangeText={setQuery} placeholder='Find an interest' />
             <View className='flex-row flex-wrap'>
               {interests.map(item => (
                 <Chip
@@ -121,17 +142,22 @@ export default function Onboarding () {
         <View>
           <Text className='mb-4 text-base text-ink'>People you may know</Text>
           {suggestions.length === 0 ? (
-            <Text className='mb-6 text-muted'>No suggestions yet. You can connect with people later from Network.</Text>
+            <View className='mb-6 rounded-[22px] bg-surface px-4 py-5'>
+              <Text className='text-base leading-6 text-muted'>No suggestions yet. You can connect with people later from Network.</Text>
+            </View>
           ) : suggestions.map(person => (
             <ListItem
               key={person._id}
               title={person.name}
               subtitle={person.headline || person.username}
               image={person.profilepic}
+              flush
               onPress={() => router.push(`/profile/${person._id}`)}
             />
           ))}
-          <Button label='Finish' onPress={finish} loading={loading} />
+          <View className='mt-4'>
+            <Button label='Finish' onPress={finish} loading={loading} />
+          </View>
         </View>
       )}
     </ScrollView>

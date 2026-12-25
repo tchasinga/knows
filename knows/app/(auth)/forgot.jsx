@@ -1,8 +1,10 @@
-import { ScrollView, Text } from 'react-native'
+import { Text, View } from 'react-native'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
+import AuthShell from '../../components/AuthShell'
+import ScreenHeader from '../../components/ui/ScreenHeader'
 import { apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 
@@ -26,11 +28,13 @@ export default function Forgot () {
   }
 
   return (
-    <ScrollView className='flex-1 bg-paper' contentContainerStyle={{ padding: 24, paddingTop: 48 }}>
-      <Text className='mb-2 text-3xl font-bold text-ink'>Reset password</Text>
-      <Text className='mb-8 text-base text-muted'>We will email a reset token if the account exists.</Text>
-      <Input label='Email' value={email} onChangeText={setEmail} keyboardType='email-address' />
-      <Button label='Send reset email' onPress={submit} loading={loading} />
-    </ScrollView>
+    <View className='flex-1 bg-canvas'>
+      <ScreenHeader title='' />
+      <AuthShell compact title='Reset password' subtitle='We will email a reset token if the account exists.'>
+        <Input label='Email' value={email} onChangeText={setEmail} keyboardType='email-address' placeholder='you@email.com' />
+        <Button label='Send reset email' onPress={submit} loading={loading} />
+        <Text className='mt-6 font-semibold text-ink' onPress={() => router.push('/reset')}>I already have a token</Text>
+      </AuthShell>
+    </View>
   )
 }

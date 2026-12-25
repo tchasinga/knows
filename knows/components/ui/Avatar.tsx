@@ -22,10 +22,10 @@ export default function Avatar ({ uri, name, size = 44 }: Props) {
 
   return (
     <View
-      className='items-center justify-center bg-ink'
+      className='items-center justify-center bg-accentSoft'
       style={{ width: size, height: size, borderRadius: size / 2 }}
     >
-      <Text className='font-semibold text-paper'>{initial}</Text>
+      <Text className='font-semibold text-accent' style={{ fontSize: Math.max(14, size * 0.38) }}>{initial}</Text>
     </View>
   )
 }

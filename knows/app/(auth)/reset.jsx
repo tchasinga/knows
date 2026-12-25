@@ -1,8 +1,10 @@
-import { ScrollView, Text } from 'react-native'
+import { View } from 'react-native'
 import { useState } from 'react'
 import { useRouter } from 'expo-router'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
+import AuthShell from '../../components/AuthShell'
+import ScreenHeader from '../../components/ui/ScreenHeader'
 import { apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 
@@ -27,11 +29,13 @@ export default function Reset () {
   }
 
   return (
-    <ScrollView className='flex-1 bg-paper' contentContainerStyle={{ padding: 24, paddingTop: 48 }}>
-      <Text className='mb-8 text-3xl font-bold text-ink'>Choose a new password</Text>
-      <Input label='Reset token' value={token} onChangeText={setToken} />
-      <Input label='New password' value={password} onChangeText={setPassword} secureTextEntry />
-      <Button label='Update password' onPress={submit} loading={loading} />
-    </ScrollView>
+    <View className='flex-1 bg-canvas'>
+      <ScreenHeader title='' />
+      <AuthShell compact title='Choose a new password' subtitle='Paste the reset token from your email, then set a new password.'>
+        <Input label='Reset token' value={token} onChangeText={setToken} placeholder='Reset token' />
+        <Input label='New password' value={password} onChangeText={setPassword} secureTextEntry placeholder='At least 8 characters' />
+        <Button label='Update password' onPress={submit} loading={loading} />
+      </AuthShell>
+    </View>
   )
 }

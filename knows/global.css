@@ -1,3 +1,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html, body, #root {
+  background-color: #E7E1D6;
+}
+
+/* Keep Expo UI sheets inside the centered web app column. */
+[data-expo-ui-bottom-sheet-panel] {
+  left: max(0px, calc((100vw - 430px) / 2)) !important;
+  right: auto !important;
+  width: min(430px, 100vw) !important;
+  max-width: 430px !important;
+  border-top-left-radius: 22px !important;
+  border-top-right-radius: 22px !important;
+}

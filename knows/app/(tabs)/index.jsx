@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react'
-import { FlatList, Pressable, Text, View } from 'react-native'
+import { FlatList, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { Search } from 'lucide-react-native'
+import { Users } from 'lucide-react-native'
 import Header from '../../components/ui/Header'
 import PostCard from '../../components/PostCard'
 import EmptyState from '../../components/ui/EmptyState'
-import Skeleton from '../../components/ui/Skeleton'
+import SearchField from '../../components/ui/SearchField'
+import { FeedSkeleton } from '../../components/ui/Skeleton'
 import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
+import { palette } from '../../lib/theme'
 
 export default function Home () {
   const token = useAuthStore(state => state.token)
@@ -54,17 +56,13 @@ export default function Home () {
   }
 
   return (
-    <View className='flex-1 bg-paper'>
-      <Header title='Home' />
-      <Pressable onPress={() => router.push('/search')} className='mx-4 mt-3 min-h-[44px] flex-row items-center border border-line px-3'>
-        <Search size={18} color='#737373' />
-        <Text className='ml-2 text-muted'>Search people and posts</Text>
-      </Pressable>
+    <View className='flex-1 bg-canvas'>
+      <Header title='Home' showSearch={false} />
+      <View className='px-4 pb-3 pt-1'>
+        <SearchField editable={false} onPress={() => router.push('/search')} />
+      </View>
       {loading ? (
-        <View className='p-4'>
-          <Skeleton height={72} />
-          <Skeleton height={180} />
-        </View>
+        <FeedSkeleton />
       ) : (
         <FlatList
           data={posts}
@@ -77,8 +75,16 @@ export default function Home () {
             setRefreshing(false)
           }}
           onEndReached={() => { if (cursor) load(cursor).catch(error => show(error.message)) }}
-          contentContainerStyle={{ paddingBottom: 96 }}
-          ListEmptyComponent={<EmptyState title='No posts yet' body='Connect with people and share the first post.' actionLabel='Find people' onAction={() => router.push('/network')} />}
+          contentContainerStyle={{ paddingBottom: 112, paddingTop: 4 }}
+          ListEmptyComponent={(
+            <EmptyState
+              title='No posts yet'
+              body='Connect with people and share the first post.'
+              actionLabel='Find people'
+              onAction={() => router.push('/network')}
+              icon={<Users size={26} color={palette.accent} />}
+            />
+          )}
         />
       )}
     </View>

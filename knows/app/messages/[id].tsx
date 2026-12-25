@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FlatList, KeyboardAvoidingView, Platform, Text, View } from 'react-native'
+import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { Send } from 'lucide-react-native'
 import Input from '../../components/ui/Input'
-import Button from '../../components/ui/Button'
+import ScreenHeader from '../../components/ui/ScreenHeader'
 import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { getSocket } from '../../lib/socket'
 import { useToast } from '../../components/ui/Toast'
+import { palette } from '../../lib/theme'
 
 export default function ConversationScreen () {
   const { id } = useLocalSearchParams()
   const token = useAuthStore(state => state.token)
   const user = useAuthStore(state => state.user)
   const show = useToast(state => state.show)
+  const insets = useSafeAreaInsets()
   const [messages, setMessages] = useState<any[]>([])
   const [body, setBody] = useState('')
   const [typing, setTyping] = useState(false)
@@ -66,29 +70,55 @@ export default function ConversationScreen () {
   }
 
   return (
-    <KeyboardAvoidingView className='flex-1 bg-paper' behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView
+      className='flex-1 bg-canvas'
+      behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
+    >
+      <ScreenHeader title='Chat' />
       <FlatList
         data={messages}
         keyExtractor={item => item.id}
-        contentContainerStyle={{ padding: 16 }}
-        renderItem={({ item }) => (
-          <View className={`mb-3 max-w-[80%] px-3 py-2 ${item.senderId === user?._id ? 'self-end bg-ink' : 'self-start border border-line'}`}>
-            <Text className={item.senderId === user?._id ? 'text-paper' : 'text-ink'}>{item.body}</Text>
-          </View>
-        )}
+        contentContainerStyle={{ padding: 16, paddingBottom: 12, flexGrow: 1 }}
+        renderItem={({ item }) => {
+          const mine = item.senderId === user?._id
+          return (
+            <View className={`mb-3 max-w-[80%] rounded-[20px] px-4 py-3 ${mine ? 'self-end bg-ink' : 'self-start bg-surface'}`}>
+              <Text className={`text-base leading-6 ${mine ? 'text-white' : 'text-ink'}`}>{item.body}</Text>
+            </View>
+          )
+        }}
       />
-      {typing ? <Text className='px-4 text-sm text-muted'>Typing…</Text> : null}
-      <View className='border-t border-line p-4'>
-        <Input
-          label='Message'
-          value={body}
-          onChangeText={value => {
-            setBody(value)
-            getSocket()?.emit(value ? 'typing:start' : 'typing:stop', { conversationId: id })
-          }}
-          autoCapitalize='sentences'
-        />
-        <Button label='Send' onPress={send} />
+      {typing ? <Text className='px-5 pb-2 text-sm text-muted'>Typing…</Text> : null}
+      <View
+        className='border-t border-line bg-surface px-3 pt-3'
+        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+      >
+        <View className='flex-row items-center'>
+          <View className='mr-2 flex-1'>
+            <Input
+              label='Message'
+              hideLabel
+              flush
+              placeholder='Write a message'
+              value={body}
+              onChangeText={value => {
+                setBody(value)
+                getSocket()?.emit(value ? 'typing:start' : 'typing:stop', { conversationId: id })
+              }}
+              autoCapitalize='sentences'
+              returnKeyType='send'
+              onSubmitEditing={send}
+            />
+          </View>
+          <Pressable
+            accessibilityRole='button'
+            accessibilityLabel='Send'
+            onPress={send}
+            className='h-12 w-12 items-center justify-center rounded-full bg-ink'
+          >
+            <Send size={18} color={palette.white} />
+          </Pressable>
+        </View>
       </View>
     </KeyboardAvoidingView>
   )

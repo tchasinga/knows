@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react'
 import { ScrollView, Switch, Text, View } from 'react-native'
 import Button from '../components/ui/Button'
+import ScreenHeader from '../components/ui/ScreenHeader'
 import useAuthStore from '../store/authStore'
 import { apiGet, apiSend } from '../lib/api/social'
 import { useToast } from '../components/ui/Toast'
+import { palette } from '../lib/theme'
+
+function settingLabel (type: string) {
+  return type.replaceAll('_', ' ')
+}
 
 export default function Settings () {
   const token = useAuthStore(state => state.token)
@@ -19,29 +25,39 @@ export default function Settings () {
   }, [token, show])
 
   return (
-    <ScrollView className='flex-1 bg-paper' contentContainerStyle={{ padding: 16 }}>
-      <Text className='mb-4 text-3xl font-bold text-ink'>Settings</Text>
-      {settings.map(item => (
-        <View key={item.type} className='mb-3 flex-row items-center justify-between border-b border-line py-3'>
-          <Text className='text-base text-ink'>{item.type.replace('_', ' ')}</Text>
-          <Switch
-            value={item.push}
-            onValueChange={async value => {
-              const next = settings.map(row => row.type === item.type ? { ...row, push: value } : row)
-              setSettings(next)
-              try {
-                await apiSend('/api/v1/notification-settings', token, 'PUT', { settings: next })
-              } catch (error) { show(error instanceof Error ? error.message : 'Could not save settings') }
-            }}
-          />
+    <View className='flex-1 bg-canvas'>
+      <ScreenHeader title='Settings' />
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+        <Text className='mb-3 px-1 text-sm font-semibold uppercase tracking-wide text-muted'>Push notifications</Text>
+        <View className='mb-6 overflow-hidden rounded-[22px] bg-surface'>
+          {settings.map((item, index) => (
+            <View
+              key={item.type}
+              className={`min-h-[56px] flex-row items-center justify-between px-4 py-3 ${index < settings.length - 1 ? 'border-b border-line' : ''}`}
+            >
+              <Text className='flex-1 pr-3 text-base capitalize text-ink'>{settingLabel(item.type)}</Text>
+              <Switch
+                value={item.push}
+                trackColor={{ false: palette.fill, true: palette.accent }}
+                thumbColor={palette.white}
+                onValueChange={async value => {
+                  const next = settings.map(row => row.type === item.type ? { ...row, push: value } : row)
+                  setSettings(next)
+                  try {
+                    await apiSend('/api/v1/notification-settings', token, 'PUT', { settings: next })
+                  } catch (error) { show(error instanceof Error ? error.message : 'Could not save settings') }
+                }}
+              />
+            </View>
+          ))}
         </View>
-      ))}
-      <Button label='Delete account' variant='danger' onPress={async () => {
-        try {
-          await apiSend('/api/v1/me', token, 'DELETE')
-          await logout()
-        } catch (error) { show(error instanceof Error ? error.message : 'Could not delete account') }
-      }} />
-    </ScrollView>
+        <Button label='Delete account' variant='danger' onPress={async () => {
+          try {
+            await apiSend('/api/v1/me', token, 'DELETE')
+            await logout()
+          } catch (error) { show(error instanceof Error ? error.message : 'Could not delete account') }
+        }} />
+      </ScrollView>
+    </View>
   )
 }

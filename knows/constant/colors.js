@@ -1,16 +1,22 @@
 const COLORS = {
-  primary: '#000000',
-  textPrimary: '#000000',
-  textSecondary: '#737373',
-  textDark: '#000000',
-  placeholderText: '#A3A3A3',
-  background: '#FFFFFF',
+  primary: '#1C1917',
+  textPrimary: '#1C1917',
+  textSecondary: '#5C574F',
+  textDark: '#1C1917',
+  placeholderText: '#8A847A',
+  background: '#F3EFE8',
   cardBackground: '#FFFFFF',
-  inputBackground: '#FFFFFF',
-  border: '#E5E5E5',
+  inputBackground: '#EBE6DC',
+  border: '#E4DDD2',
   white: '#FFFFFF',
-  black: '#000000',
-  danger: '#B91C1C'
+  black: '#1C1917',
+  danger: '#B42318',
+  accent: '#2F5D50',
+  accentSoft: '#E4EEE9',
+  like: '#C2410C',
+  canvas: '#F3EFE8',
+  fill: '#EBE6DC',
+  letterbox: '#E7E1D6'
 }
 
 export default COLORS

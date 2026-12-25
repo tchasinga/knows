@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react'
-import { FlatList, View } from 'react-native'
+import { FlatList, Pressable, Text, View } from 'react-native'
 import { useFocusEffect, useRouter } from 'expo-router'
+import { Bell } from 'lucide-react-native'
 import Header from '../../components/ui/Header'
 import ListItem from '../../components/ui/ListItem'
 import EmptyState from '../../components/ui/EmptyState'
-import Button from '../../components/ui/Button'
+import { ListSkeleton } from '../../components/ui/Skeleton'
 import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
+import { palette } from '../../lib/theme'
 
 function hrefFor (item) {
   if (item.entityType === 'post') return `/posts/${item.entityId}`
@@ -17,11 +19,16 @@ function hrefFor (item) {
   return '/notifications'
 }
 
+function labelFor (type) {
+  return type.replaceAll('_', ' ')
+}
+
 export default function Notifications () {
   const token = useAuthStore(state => state.token)
   const router = useRouter()
   const show = useToast(state => state.show)
   const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
     if (!token) return
@@ -30,34 +37,56 @@ export default function Notifications () {
   }, [token])
 
   useFocusEffect(useCallback(() => {
-    load().catch(error => show(error.message))
+    setLoading(true)
+    load().catch(error => show(error.message)).finally(() => setLoading(false))
   }, [load, show]))
 
   return (
-    <View className='flex-1 bg-paper'>
-      <Header title='Notifications' />
-      <View className='px-4 py-3'>
-        <Button label='Mark all read' variant='secondary' onPress={async () => {
-          try {
-            await apiSend('/api/v1/notifications/read', token, 'POST', { all: true })
-            load()
-          } catch (error) { show(error.message) }
-        }} />
-      </View>
-      <FlatList
-        data={items}
-        keyExtractor={item => item.id}
-        contentContainerStyle={{ paddingBottom: 96 }}
-        ListEmptyComponent={<EmptyState title='No notifications' body='Likes, comments, connections, and messages will show up here.' />}
-        renderItem={({ item }) => (
-          <ListItem
-            title={item.actor?.name || 'Knows'}
-            subtitle={`${item.type.replace('_', ' ')}${item.readAt ? '' : ' · unread'}`}
-            image={item.actor?.profilepic}
-            onPress={() => router.push(hrefFor(item))}
-          />
+    <View className='flex-1 bg-canvas'>
+      <Header
+        title='Notifications'
+        showSearch={false}
+        right={(
+          <Pressable
+            accessibilityRole='button'
+            accessibilityLabel='Mark all read'
+            onPress={async () => {
+              try {
+                await apiSend('/api/v1/notifications/read', token, 'POST', { all: true })
+                load()
+              } catch (error) { show(error.message) }
+            }}
+            className='mr-1 min-h-[44px] justify-center px-2'
+          >
+            <Text className='text-sm font-semibold text-accent'>Mark read</Text>
+          </Pressable>
         )}
       />
+      {loading ? (
+        <ListSkeleton />
+      ) : (
+        <FlatList
+          data={items}
+          keyExtractor={item => item.id}
+          contentContainerStyle={{ paddingBottom: 112, paddingTop: 8 }}
+          ListEmptyComponent={(
+            <EmptyState
+              title='No notifications'
+              body='Likes, comments, connections, and messages will show up here.'
+              icon={<Bell size={26} color={palette.accent} />}
+            />
+          )}
+          renderItem={({ item }) => (
+            <ListItem
+              title={item.actor?.name || 'Knows'}
+              subtitle={labelFor(item.type)}
+              image={item.actor?.profilepic}
+              unread={!item.readAt}
+              onPress={() => router.push(hrefFor(item))}
+            />
+          )}
+        />
+      )}
     </View>
   )
 }

@@ -12,11 +12,11 @@ export default function Chip ({ label, selected, onPress }: Props) {
       accessibilityRole='button'
       accessibilityState={{ selected: Boolean(selected) }}
       onPress={onPress}
-      className={`mr-2 mb-2 min-h-[44px] items-center justify-center border px-3 ${
-        selected ? 'border-ink bg-ink' : 'border-line bg-paper'
+      className={`mr-2 mb-2 min-h-[44px] items-center justify-center rounded-full px-4 ${
+        selected ? 'bg-ink' : 'bg-fill'
       }`}
     >
-      <Text className={`text-sm font-medium ${selected ? 'text-paper' : 'text-ink'}`}>{label}</Text>
+      <Text className={`text-sm font-medium ${selected ? 'text-white' : 'text-ink'}`}>{label}</Text>
     </Pressable>
   )
 }

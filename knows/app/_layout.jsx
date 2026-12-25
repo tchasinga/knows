@@ -8,6 +8,7 @@ import useAuthStore from '../store/authStore.js'
 import ToastHost from '../components/ui/Toast'
 import { connectSocket, disconnectSocket } from '../lib/socket'
 import { registerPushToken } from '../lib/push'
+import { palette } from '../lib/theme'
 
 export default function RootLayout () {
   const router = useRouter()
@@ -43,7 +44,12 @@ export default function RootLayout () {
   return (
     <SafeAreaProvider>
       <SafeScreen>
-        <Stack screenOptions={{ headerShown: false }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: palette.canvas }
+          }}
+        >
           <Stack.Screen name='(auth)' />
           <Stack.Screen name='(onboarding)' />
           <Stack.Screen name='(tabs)' />
