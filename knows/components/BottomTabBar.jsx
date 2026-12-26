@@ -13,12 +13,19 @@ const ICONS = {
   Notifications: Bell
 }
 
+function formatBadge (count) {
+  if (count > 99) return '99+'
+  return String(count)
+}
+
 export const TabItem = forwardRef(function TabItem (
-  { isFocused, label, ...props },
+  { isFocused, label, badge = 0, ...props },
   ref
 ) {
   const Icon = ICONS[label] || Home
   const isCreate = label === 'Create'
+  const showBadge = badge > 0
+  const badgeLabel = formatBadge(badge)
 
   return (
     <Pressable
@@ -26,7 +33,7 @@ export const TabItem = forwardRef(function TabItem (
       {...props}
       accessibilityRole='tab'
       accessibilityState={{ selected: Boolean(isFocused) }}
-      accessibilityLabel={label}
+      accessibilityLabel={showBadge ? `${label}, ${badge} unread` : label}
       onPress={(event) => {
         Haptics.selectionAsync()
         props.onPress?.(event)
@@ -38,7 +45,17 @@ export const TabItem = forwardRef(function TabItem (
           <Icon size={20} color={isFocused ? palette.white : palette.ink} strokeWidth={2.4} />
         </View>
       ) : (
-        <Icon size={22} color={isFocused ? palette.ink : palette.muted} strokeWidth={isFocused ? 2.4 : 2} />
+        <View style={{ width: 28, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon size={22} color={isFocused ? palette.ink : palette.muted} strokeWidth={isFocused ? 2.4 : 2} />
+          {showBadge ? (
+            <View
+              className='absolute items-center justify-center rounded-full bg-danger px-1'
+              style={{ top: -5, right: -8, minWidth: 16, height: 16 }}
+            >
+              <Text className='text-[10px] font-bold text-white'>{badgeLabel}</Text>
+            </View>
+          ) : null}
+        </View>
       )}
       <Text
         numberOfLines={1}

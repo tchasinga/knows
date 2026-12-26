@@ -4,6 +4,16 @@ import { mapNotification, NOTIFICATION_TYPES } from './notifications.service.js'
 import { decodeCursor, encodeCursor, parseLimit } from '../lib/cursor.js'
 import { emitToUser } from '../lib/realtime.js'
 
+export async function unreadNotificationCount (userId) {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS count
+     FROM notifications
+     WHERE user_id = $1 AND read_at IS NULL`,
+    [userId]
+  )
+  return rows[0].count
+}
+
 export async function listNotifications (userId, query) {
   const limit = parseLimit(query.limit)
   const cursor = decodeCursor(query.cursor)
@@ -23,6 +33,7 @@ export async function listNotifications (userId, query) {
   const hasMore = rows.length > limit
   const page = hasMore ? rows.slice(0, limit) : rows
   const last = page[page.length - 1]
+  const unreadCount = await unreadNotificationCount(userId)
   return {
     data: page.map(row => ({
       ...mapNotification(row),
@@ -35,7 +46,10 @@ export async function listNotifications (userId, query) {
           }
         : null
     })),
-    meta: { nextCursor: hasMore && last ? encodeCursor(last.created_at, last.id) : null }
+    meta: {
+      nextCursor: hasMore && last ? encodeCursor(last.created_at, last.id) : null,
+      unreadCount
+    }
   }
 }
 

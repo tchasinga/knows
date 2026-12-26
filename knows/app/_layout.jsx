@@ -5,6 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import SafeScreen from '../components/SafeScreen'
 import { StatusBar } from 'expo-status-bar'
 import useAuthStore from '../store/authStore.js'
+import useNotificationStore from '../store/notificationStore'
 import ToastHost from '../components/ui/Toast'
 import { connectSocket, disconnectSocket } from '../lib/socket'
 import { registerPushToken } from '../lib/push'
@@ -33,12 +34,17 @@ export default function RootLayout () {
 
   useEffect(() => {
     if (!token) {
+      useNotificationStore.getState().reset()
       disconnectSocket()
       return
     }
     connectSocket(token)
+    useNotificationStore.getState().start(token).catch(() => {})
     registerPushToken(token).catch(() => {})
-    return () => disconnectSocket()
+    return () => {
+      useNotificationStore.getState().stop()
+      disconnectSocket()
+    }
   }, [token])
 
   return (

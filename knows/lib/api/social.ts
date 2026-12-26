@@ -1,6 +1,6 @@
 import { apiRequest, unwrapData } from './client'
 
-type Envelope<T> = { success: true, data: T, meta?: { nextCursor?: string | null } }
+type Envelope<T> = { success: true, data: T, meta?: { nextCursor?: string | null, unreadCount?: number } }
 
 export async function apiGet<T = any> (path: string, token: string) {
   const payload = await apiRequest<Envelope<T>>(path, { token })

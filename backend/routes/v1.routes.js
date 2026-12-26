@@ -272,6 +272,10 @@ router.post('/conversations/:id/read', protect, asyncHandler(async (req, res) =>
   return sendData(res, 200, { ok: true })
 }))
 
+router.get('/notifications/unread-count', protect, asyncHandler(async (req, res) => {
+  return sendData(res, 200, { count: await inbox.unreadNotificationCount(req.user._id) })
+}))
+
 router.get('/notifications', protect, asyncHandler(async (req, res) => {
   const result = await inbox.listNotifications(req.user._id, req.query)
   return sendData(res, 200, result.data, result.meta)

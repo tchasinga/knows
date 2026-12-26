@@ -1,8 +1,9 @@
-import { Platform} from 'react-native'
 import { Tabs, TabList, TabSlot, TabTrigger } from 'expo-router/ui'
 import BottomTabBar, { TabItem } from '../../components/BottomTabBar'
+import useNotificationStore from '../../store/notificationStore'
 
 export default function TabsLayout () {
+  const unreadCount = useNotificationStore(state => state.unreadCount)
 
   return (
     <Tabs>
@@ -22,7 +23,7 @@ export default function TabsLayout () {
             <TabItem label='Messages' />
           </TabTrigger>
           <TabTrigger name='notifications' href='/notifications' asChild>
-            <TabItem label='Notifications' />
+            <TabItem label='Notifications' badge={unreadCount} />
           </TabTrigger>
         </BottomTabBar>
       </TabList>
