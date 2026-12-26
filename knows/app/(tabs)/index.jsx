@@ -11,6 +11,7 @@ import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 export default function Home () {
   const token = useAuthStore(state => state.token)
@@ -57,6 +58,7 @@ export default function Home () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={680}>
       <Header title='Home' showSearch={false} />
       <View className='px-4 pb-3 pt-1'>
         <SearchField editable={false} onPress={() => router.push('/search')} />
@@ -87,6 +89,7 @@ export default function Home () {
           )}
         />
       )}
+      </ContentColumn>
     </View>
   )
 }

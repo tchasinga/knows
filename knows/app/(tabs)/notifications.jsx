@@ -10,6 +10,7 @@ import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 function hrefFor (item) {
   if (item.entityType === 'post') return `/posts/${item.entityId}`
@@ -43,6 +44,7 @@ export default function Notifications () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={760}>
       <Header
         title='Notifications'
         showSearch={false}
@@ -87,6 +89,7 @@ export default function Notifications () {
           )}
         />
       )}
+      </ContentColumn>
     </View>
   )
 }

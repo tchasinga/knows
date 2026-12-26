@@ -16,5 +16,7 @@ export const palette = {
 
 export const layout = {
   webMaxWidth: 430,
+  webRegularMaxWidth: 840,
+  regularMinWidth: 700,
   tabBarClearance: 108
 } as const

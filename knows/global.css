@@ -15,3 +15,11 @@ html, body, #root {
   border-top-left-radius: 22px !important;
   border-top-right-radius: 22px !important;
 }
+
+@media (min-width: 700px) {
+  [data-expo-ui-bottom-sheet-panel] {
+    left: max(0px, calc((100vw - 840px) / 2)) !important;
+    width: min(840px, 100vw) !important;
+    max-width: 840px !important;
+  }
+}

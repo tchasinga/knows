@@ -1,10 +1,15 @@
-import { Platform, View } from 'react-native'
+import { useState } from 'react'
+import { Platform, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import COLORS from '../constant/colors'
+import { LayoutProvider } from '../lib/layout'
 
 export default function SafeScreen ({ children }) {
   const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
   const isWeb = Platform.OS === 'web'
+  const webMaxWidth = width >= 700 ? 840 : 430
+  const [innerWidth, setInnerWidth] = useState(Math.max(0, width - insets.left - insets.right))
 
   return (
     <View
@@ -16,10 +21,16 @@ export default function SafeScreen ({ children }) {
     >
       <View
         className='flex-1 bg-canvas'
+        onLayout={event => {
+          const next = event.nativeEvent.layout.width - insets.left - insets.right
+          setInnerWidth(Math.max(0, next))
+        }}
         style={{
           paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
           width: '100%',
-          maxWidth: isWeb ? 430 : undefined,
+          maxWidth: isWeb ? webMaxWidth : undefined,
           alignSelf: 'center',
           overflow: 'hidden',
           ...(isWeb
@@ -32,7 +43,9 @@ export default function SafeScreen ({ children }) {
             : null)
         }}
       >
-        {children}
+        <LayoutProvider contentWidth={innerWidth}>
+          {children}
+        </LayoutProvider>
       </View>
     </View>
   )

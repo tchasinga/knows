@@ -10,6 +10,7 @@ import { apiSend, uploadImage } from '../../lib/api/social'
 import { pickCompressedImage } from '../../lib/media'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 export default function Create () {
   const token = useAuthStore(state => state.token)
@@ -49,6 +50,7 @@ export default function Create () {
 
   return (
     <KeyboardAvoidingView className='flex-1 bg-canvas' behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ContentColumn maxWidth={680}>
       <Header title='Create' showSearch={false} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 148 }} keyboardShouldPersistTaps='handled'>
         <View className='rounded-[22px] bg-surface p-4'>
@@ -77,6 +79,7 @@ export default function Create () {
         </View>
         <Text className='mt-4 px-1 text-sm leading-5 text-muted'>Photos are optional and compressed before upload.</Text>
       </ScrollView>
+      </ContentColumn>
     </KeyboardAvoidingView>
   )
 }

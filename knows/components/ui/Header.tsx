@@ -18,7 +18,7 @@ export default function Header ({ title, showSearch = true, right }: Props) {
 
   return (
     <View className='min-h-[60px] flex-row items-center justify-between px-4 pb-1 pt-2'>
-      <Text className='text-[28px] font-bold tracking-tight text-ink'>{title}</Text>
+      <Text className='mr-2 flex-1 text-[28px] font-bold tracking-tight text-ink' numberOfLines={1}>{title}</Text>
       <View className='flex-row items-center'>
         {right}
         {showSearch ? (

@@ -58,7 +58,11 @@ export default function BottomTabBar ({ style, children, ...props }) {
     <View
       {...props}
       className='absolute bottom-0 left-0 right-0 flex-row border-t border-line bg-surface px-1 pt-1.5'
-      style={[style, { paddingBottom: Math.max(insets.bottom, 10) }]}
+      style={[style, {
+        paddingBottom: Math.max(insets.bottom, 10),
+        paddingLeft: Math.max(insets.left, 4),
+        paddingRight: Math.max(insets.right, 4)
+      }]}
     >
       {children}
     </View>

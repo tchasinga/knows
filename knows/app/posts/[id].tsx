@@ -10,6 +10,7 @@ import { FeedSkeleton } from '../../components/ui/Skeleton'
 import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
+import { ContentColumn } from '../../lib/layout'
 
 export default function PostScreen () {
   const { id } = useLocalSearchParams()
@@ -39,6 +40,7 @@ export default function PostScreen () {
       className='flex-1 bg-canvas'
       behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
+      <ContentColumn maxWidth={680}>
       <ScreenHeader title='Post' />
       {!post ? (
         <FeedSkeleton />
@@ -93,8 +95,12 @@ export default function PostScreen () {
         />
       )}
       <View
-        className='border-t border-line bg-surface px-4 pt-3'
-        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        className='border-t border-line bg-surface pt-3'
+        style={{
+          paddingBottom: Math.max(insets.bottom, 12),
+          paddingLeft: 16,
+          paddingRight: 16
+        }}
       >
         <Input label='Comment' hideLabel flush value={body} onChangeText={setBody} placeholder='Write a comment' autoCapitalize='sentences' />
         <View className='h-3' />
@@ -107,6 +113,7 @@ export default function PostScreen () {
           } catch (error) { show(error instanceof Error ? error.message : 'Comment failed') }
         }} />
       </View>
+      </ContentColumn>
     </KeyboardAvoidingView>
   )
 }

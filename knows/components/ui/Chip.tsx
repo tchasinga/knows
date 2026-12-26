@@ -10,6 +10,7 @@ export default function Chip ({ label, selected, onPress }: Props) {
   return (
     <Pressable
       accessibilityRole='button'
+      accessibilityLabel={label}
       accessibilityState={{ selected: Boolean(selected) }}
       onPress={onPress}
       className={`mr-2 mb-2 min-h-[44px] items-center justify-center rounded-full px-4 ${

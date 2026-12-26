@@ -10,6 +10,7 @@ import { apiGet, apiSend } from '../../lib/api/social'
 import { getSocket } from '../../lib/socket'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 function paramId (value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
@@ -159,6 +160,7 @@ export default function ConversationScreen () {
       className='flex-1 bg-canvas'
       behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}
     >
+      <ContentColumn maxWidth={720}>
       <ScreenHeader title='Chat' />
       <FlatList
         ref={listRef}
@@ -181,8 +183,12 @@ export default function ConversationScreen () {
       />
       {typing ? <Text className='px-5 pb-2 text-sm text-muted'>Typing…</Text> : null}
       <View
-        className='border-t border-line bg-surface px-3 pt-3'
-        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        className='border-t border-line bg-surface pt-3'
+        style={{
+          paddingBottom: Math.max(insets.bottom, 12),
+          paddingLeft: 12,
+          paddingRight: 12
+        }}
       >
         <View className='flex-row items-center'>
           <View className='mr-2 flex-1'>
@@ -211,6 +217,7 @@ export default function ConversationScreen () {
           </Pressable>
         </View>
       </View>
+      </ContentColumn>
     </KeyboardAvoidingView>
   )
 }

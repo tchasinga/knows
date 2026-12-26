@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
+import { useAppLayout } from '../lib/layout'
 
 type Props = {
   title: string
@@ -9,10 +10,19 @@ type Props = {
 }
 
 export default function AuthShell ({ title, subtitle, children, compact }: Props) {
+  const { isRegular } = useAppLayout()
+
   return (
     <KeyboardAvoidingView className='flex-1 bg-canvas' behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: compact ? 8 : 28, paddingBottom: 40 }}
+        contentContainerStyle={{
+          paddingHorizontal: 24,
+          paddingTop: compact ? 8 : 28,
+          paddingBottom: 40,
+          width: '100%',
+          maxWidth: isRegular ? 440 : undefined,
+          alignSelf: 'center'
+        }}
         keyboardShouldPersistTaps='handled'
       >
         <View className={compact ? 'mb-6' : 'mb-8'}>

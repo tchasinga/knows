@@ -1,7 +1,9 @@
+import { Platform} from 'react-native'
 import { Tabs, TabList, TabSlot, TabTrigger } from 'expo-router/ui'
 import BottomTabBar, { TabItem } from '../../components/BottomTabBar'
 
 export default function TabsLayout () {
+
   return (
     <Tabs>
       <TabSlot />

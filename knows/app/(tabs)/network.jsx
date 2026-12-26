@@ -11,6 +11,7 @@ import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 const TABS = [
   { id: 'suggestions', label: 'Suggestions' },
@@ -56,6 +57,7 @@ export default function Network () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={760}>
       <Header title='Network' />
       <View className='mx-4 mb-3 mt-1 flex-row rounded-full bg-fill p-1'>
         {TABS.map(item => {
@@ -134,6 +136,7 @@ export default function Network () {
           }}
         />
       )}
+      </ContentColumn>
     </View>
   )
 }

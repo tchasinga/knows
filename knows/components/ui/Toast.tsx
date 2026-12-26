@@ -23,8 +23,12 @@ export default function ToastHost () {
   if (!message) return null
   return (
     <View
-      className='absolute left-4 right-4 rounded-2xl bg-ink px-4 py-3'
-      style={{ bottom: insets.bottom + 84 }}
+      className='absolute rounded-2xl bg-ink px-4 py-3'
+      style={{
+        left: insets.left + 16,
+        right: insets.right + 16,
+        bottom: insets.bottom + 84
+      }}
     >
       <Text className='text-center text-sm font-medium text-white'>{message}</Text>
     </View>

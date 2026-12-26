@@ -10,6 +10,7 @@ import useAuthStore from '../../store/authStore'
 import { apiGet } from '../../lib/api/social'
 import { useToast } from '../../components/ui/Toast'
 import { palette } from '../../lib/theme'
+import { ContentColumn } from '../../lib/layout'
 
 export default function Messages () {
   const token = useAuthStore(state => state.token)
@@ -29,6 +30,7 @@ export default function Messages () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={760}>
       <Header title='Messages' />
       {loading ? (
         <ListSkeleton />
@@ -54,6 +56,7 @@ export default function Messages () {
           )}
         />
       )}
+      </ContentColumn>
     </View>
   )
 }

@@ -10,6 +10,7 @@ import useAuthStore from '../../store/authStore'
 import { apiGet, apiSend, uploadImage } from '../../lib/api/social'
 import { pickCompressedImage } from '../../lib/media'
 import { useToast } from '../../components/ui/Toast'
+import { ContentColumn } from '../../lib/layout'
 
 export default function ProfileScreen () {
   const { id } = useLocalSearchParams()
@@ -45,8 +46,10 @@ export default function ProfileScreen () {
   if (!profile) {
     return (
       <View className='flex-1 bg-canvas'>
+        <ContentColumn maxWidth={680}>
         <ScreenHeader title='Profile' />
         <FeedSkeleton />
+        </ContentColumn>
       </View>
     )
   }
@@ -56,6 +59,7 @@ export default function ProfileScreen () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={680}>
       <ScreenHeader title={isSelf ? 'Your profile' : 'Profile'} />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
         <View className='mb-4 items-center rounded-[22px] bg-surface px-5 py-6'>
@@ -144,6 +148,7 @@ export default function ProfileScreen () {
           </View>
         )}
       </ScrollView>
+      </ContentColumn>
     </View>
   )
 }

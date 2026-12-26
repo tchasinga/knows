@@ -6,6 +6,7 @@ import useAuthStore from '../store/authStore'
 import { apiGet, apiSend } from '../lib/api/social'
 import { useToast } from '../components/ui/Toast'
 import { palette } from '../lib/theme'
+import { ContentColumn } from '../lib/layout'
 
 function settingLabel (type: string) {
   return type.replaceAll('_', ' ')
@@ -26,6 +27,7 @@ export default function Settings () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={680}>
       <ScreenHeader title='Settings' />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
         <Text className='mb-3 px-1 text-sm font-semibold uppercase tracking-wide text-muted'>Push notifications</Text>
@@ -58,6 +60,7 @@ export default function Settings () {
           } catch (error) { show(error instanceof Error ? error.message : 'Could not delete account') }
         }} />
       </ScrollView>
+      </ContentColumn>
     </View>
   )
 }

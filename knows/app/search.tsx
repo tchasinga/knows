@@ -14,6 +14,7 @@ import useAuthStore from '../store/authStore'
 import { apiGet, apiSend } from '../lib/api/social'
 import { useToast } from '../components/ui/Toast'
 import { palette } from '../lib/theme'
+import { ContentColumn, useAppLayout } from '../lib/layout'
 
 const FILTERS = ['all', 'people', 'posts'] as const
 type SearchType = typeof FILTERS[number]
@@ -61,6 +62,8 @@ export default function SearchScreen () {
   const empty = searched && people.length === 0 && posts.length === 0
   const imagePosts = posts.filter(post => post.images?.[0])
   const textPosts = posts.filter(post => !post.images?.[0])
+  const { gridColumns } = useAppLayout()
+  const tileWidth = `${100 / gridColumns}%` as const
 
   const onLike = async (post: any) => {
     const previous = posts
@@ -85,6 +88,7 @@ export default function SearchScreen () {
 
   return (
     <View className='flex-1 bg-canvas'>
+      <ContentColumn maxWidth={840}>
       <ScreenHeader title='Search' />
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps='handled'>
         <View className='px-4 pb-3'>
@@ -111,7 +115,7 @@ export default function SearchScreen () {
           <PostCard key={post.id} post={post} onLike={onLike} onSave={onSave} />
         ))}
         {imagePosts.length > 0 ? (
-          <View className='flex-row flex-wrap justify-between px-4'>
+          <View className='flex-row flex-wrap px-2'>
             {imagePosts.map(post => (
               <Pressable
                 key={post.id}
@@ -119,7 +123,7 @@ export default function SearchScreen () {
                 accessibilityLabel={post.body || 'Open image post'}
                 onPress={() => router.push(`/posts/${post.id}`)}
                 className='mb-3 overflow-hidden rounded-[18px] bg-surface'
-                style={{ width: '48.5%' }}
+                style={{ width: tileWidth, paddingHorizontal: 6 }}
               >
                 <Image
                   source={{ uri: post.images[0].url }}
@@ -144,6 +148,7 @@ export default function SearchScreen () {
           <EmptyState title='No results' body='Try a different name or a shorter phrase.' />
         ) : null}
       </ScrollView>
+      </ContentColumn>
     </View>
   )
 }
