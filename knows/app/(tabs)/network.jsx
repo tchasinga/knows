@@ -91,6 +91,8 @@ export default function Network () {
         <FlatList
           data={items}
           keyExtractor={item => item.id || item._id}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 112, paddingTop: 4 }}
           ListEmptyComponent={(
             <EmptyState

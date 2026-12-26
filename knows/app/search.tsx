@@ -90,7 +90,12 @@ export default function SearchScreen () {
     <View className='flex-1 bg-canvas'>
       <ContentColumn maxWidth={840}>
       <ScreenHeader title='Search' />
-      <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps='handled'>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 40 }}
+        keyboardShouldPersistTaps='handled'
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+      >
         <View className='px-4 pb-3'>
           <SearchField value={q} onChangeText={setQ} onSubmit={run} placeholder='Search people and posts' />
         </View>

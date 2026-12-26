@@ -29,7 +29,11 @@ export default function Settings () {
     <View className='flex-1 bg-canvas'>
       <ContentColumn maxWidth={680}>
       <ScreenHeader title='Settings' />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 48 }}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+      >
         <Text className='mb-3 px-1 text-sm font-semibold uppercase tracking-wide text-muted'>Push notifications</Text>
         <View className='mb-6 overflow-hidden rounded-[22px] bg-surface'>
           {settings.map((item, index) => (

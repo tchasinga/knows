@@ -52,7 +52,12 @@ export default function Create () {
     <KeyboardAvoidingView className='flex-1 bg-canvas' behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ContentColumn maxWidth={680}>
       <Header title='Create' showSearch={false} />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 148 }} keyboardShouldPersistTaps='handled'>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, paddingBottom: 148 }}
+        keyboardShouldPersistTaps='handled'
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+      >
         <View className='rounded-[22px] bg-surface p-4'>
           <Input label='Post' value={body} onChangeText={setBody} placeholder='Share an update' multiline autoCapitalize='sentences' />
           {imageUri ? (

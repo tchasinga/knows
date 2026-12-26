@@ -166,6 +166,8 @@ export default function ConversationScreen () {
         ref={listRef}
         data={messages}
         keyExtractor={item => item.clientId || item.id}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ padding: 16, paddingBottom: 12, flexGrow: 1 }}
         ListEmptyComponent={(
           <View className='flex-1 items-center justify-center px-8'>

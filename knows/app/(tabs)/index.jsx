@@ -69,6 +69,8 @@ export default function Home () {
         <FlatList
           data={posts}
           keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
           renderItem={({ item }) => <PostCard post={item} onLike={onLike} onSave={onSave} />}
           refreshing={refreshing}
           onRefresh={async () => {

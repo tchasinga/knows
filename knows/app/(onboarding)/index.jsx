@@ -106,7 +106,7 @@ export default function Onboarding () {
   }
 
   return (
-    <ScrollView className='flex-1 bg-canvas' keyboardShouldPersistTaps='handled' contentContainerStyle={{ padding: 24, paddingBottom: 48, width: '100%', maxWidth: 680, alignSelf: 'center' }}>
+    <ScrollView className='flex-1 bg-canvas' keyboardShouldPersistTaps='handled' showsVerticalScrollIndicator={false} showsHorizontalScrollIndicator={false} contentContainerStyle={{ padding: 24, paddingBottom: 48, width: '100%', maxWidth: 680, alignSelf: 'center' }}>
       <Text className='mb-2 text-[32px] font-bold tracking-tight text-ink'>Set up your profile</Text>
       <Text className='mb-5 text-base text-muted'>Step {step + 1} of 3 · {STEPS[step]}</Text>
       <View className='mb-8 flex-row'>

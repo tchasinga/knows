@@ -73,6 +73,8 @@ export default function Notifications () {
         <FlatList
           data={items}
           keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 112, paddingTop: 8 }}
           ListEmptyComponent={(
             <EmptyState

@@ -24,6 +24,8 @@ export default function AuthShell ({ title, subtitle, children, compact }: Props
           alignSelf: 'center'
         }}
         keyboardShouldPersistTaps='handled'
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
       >
         <View className={compact ? 'mb-6' : 'mb-8'}>
           {compact ? null : (

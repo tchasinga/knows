@@ -37,6 +37,8 @@ export default function Sheet ({ visible, title, onClose, children }: Props) {
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingBottom: 24 }}
             keyboardShouldPersistTaps='handled'
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
           >
             {children}
           </ScrollView>

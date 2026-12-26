@@ -5,10 +5,10 @@ import { Bookmark, Heart, MessageCircle, Share } from 'lucide-react-native'
 import Avatar from './ui/Avatar'
 import { palette } from '../lib/theme'
 
-export default function PostCard ({ post, onLike, onSave }: { post: any, onLike: (post: any) => void, onSave: (post: any) => void }) {
+export default function PostCard ({ post, onLike, onSave, flush }: { post: any, onLike: (post: any) => void, onSave: (post: any) => void, flush?: boolean }) {
   const router = useRouter()
   return (
-    <View className='mx-4 mb-3 overflow-hidden rounded-[22px] bg-surface'>
+    <View className={`${flush ? '' : 'mx-4'} mb-3 overflow-hidden rounded-[22px] bg-surface`}>
       <Pressable className='flex-row items-center px-4 pb-3 pt-4' onPress={() => router.push(`/profile/${post.author._id}`)}>
         <Avatar uri={post.author.profilepic} name={post.author.name} size={44} />
         <View className='ml-3 flex-1'>

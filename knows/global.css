@@ -6,6 +6,18 @@ html, body, #root {
   background-color: #E7E1D6;
 }
 
+/* Hide browser scrollbars so the web preview feels like the native app. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Keep Expo UI sheets inside the centered web app column. */
 [data-expo-ui-bottom-sheet-panel] {
   left: max(0px, calc((100vw - 430px) / 2)) !important;

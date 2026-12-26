@@ -48,6 +48,8 @@ export default function PostScreen () {
         <FlatList
           data={comments}
           keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 16 }}
           ListHeaderComponent={(
             <View>
