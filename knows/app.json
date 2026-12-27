@@ -2,13 +2,15 @@
   "expo": {
     "name": "knows",
     "slug": "knows",
+    "owner": "tchasinga",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/Bookshop-amico.png",
     "scheme": "knows",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tchasinga.knows"
     },
     "android": {
       "adaptiveIcon": {
@@ -17,12 +19,6 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "INTERNET",
-        "ACCESS_NETWORK_STATE",
-        "ACCESS_WIFI_STATE",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE",
-        "CAMERA",
         "INTERNET",
         "ACCESS_NETWORK_STATE",
         "ACCESS_WIFI_STATE",
@@ -57,16 +53,17 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "f0d601b3-c88a-4347-80c8-5adf370f31af"
+        "projectId": "96a11310-b8ce-466f-8fca-e9b283be924d"
       }
     },
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "fallbackToCacheTimeout": 0,
       "enabled": true,
-      "url": "https://u.expo.dev/f0d601b3-c88a-4347-80c8-5adf370f31af"
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/96a11310-b8ce-466f-8fca-e9b283be924d"
     }
   }
 }

@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar'
 import useAuthStore from '../store/authStore.js'
 import useNotificationStore from '../store/notificationStore'
 import ToastHost from '../components/ui/Toast'
+import UpdateBanner from '../components/UpdateBanner'
 import { connectSocket, disconnectSocket } from '../lib/socket'
 import { registerPushToken } from '../lib/push'
 import { palette } from '../lib/theme'
@@ -67,6 +68,7 @@ export default function RootLayout () {
           <Stack.Screen name='search' />
         </Stack>
         <ToastHost />
+        <UpdateBanner />
       </SafeScreen>
       <StatusBar style='dark' />
     </SafeAreaProvider>
